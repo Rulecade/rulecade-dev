@@ -6,3 +6,10 @@
 *.jks binary
 *.apk binary
 *.png binary
+
+.github export-ignore
+.githooks export-ignore
+CONTRIBUTING.md export-ignore
+scripts/sync.sh export-ignore
+scripts/bump.sh export-ignore
+scripts/publish.sh export-ignore
