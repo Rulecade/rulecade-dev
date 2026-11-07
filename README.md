@@ -47,6 +47,7 @@ Pleos Connect Emulator v2.1.0 (Android 14, API 34) · Kotlin · Jetpack Compose 
 | --- | --- |
 | `app/` | Android app |
 | `scripts/` | Emulator control (`emu.sh`, `emu.cmd`) |
+| `design/` | Design tokens (`tokens.json`), the single source for the app theme |
 | `apk/` | Release APKs for review |
 
 <!-- dev -->
@@ -56,3 +57,4 @@ Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 ---
 
 All rights reserved. The Pleos SDK and emulator image are used under the 42dot SDK License Agreement and are not redistributed here.
+The Asta Sans font is bundled under the SIL Open Font License 1.1 (`app/src/main/assets/licenses/`).

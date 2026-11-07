@@ -6,6 +6,7 @@
 *.jks binary
 *.apk binary
 *.png binary
+*.ttf binary
 
 .github export-ignore
 .githooks export-ignore
