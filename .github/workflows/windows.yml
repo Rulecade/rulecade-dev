@@ -3,19 +3,34 @@ name: Windows
 on:
   pull_request:
     paths:
-      - "scripts/**"
-      - "**/*.gradle.kts"
-      - "gradle/**"
-      - "gradle.properties"
+      - "scripts/emu.cmd"
+      - "scripts/emu.ps1"
+      - "gradlew.bat"
+      - "gradle/wrapper/**"
+      - ".gitattributes"
+      - ".github/workflows/windows.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/emu.cmd"
+      - "scripts/emu.ps1"
+      - "gradlew.bat"
+      - "gradle/wrapper/**"
       - ".gitattributes"
       - ".github/workflows/windows.yml"
   workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Line endings
         shell: bash
         run: |
@@ -34,10 +49,25 @@ jobs:
       - name: emu.cmd finds the SDK
         shell: cmd
         run: scripts\emu.cmd status
-      - uses: actions/setup-java@v4
+      - name: Needs a build
+        id: build
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ] ||
+            git diff --name-only "$BASE" HEAD | grep -Eq '^(gradlew\.bat|gradle/wrapper/|\.gitattributes$|\.github/workflows/windows\.yml$)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.build.outputs.run == 'true'
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+      - if: steps.build.outputs.run == 'true'
+        uses: gradle/actions/setup-gradle@v4
       - name: Build
+        if: steps.build.outputs.run == 'true'
         shell: cmd
         run: .\gradlew.bat assembleDebug
