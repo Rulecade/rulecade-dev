@@ -1,0 +1,18 @@
+[
+  { "name": "type:feat", "color": "1D76DB", "description": "New feature" },
+  { "name": "type:fix", "color": "D73A4A", "description": "Bug fix" },
+  { "name": "type:docs", "color": "0E8A16", "description": "Documentation" },
+  { "name": "type:refactor", "color": "5319E7", "description": "Code change without behavior change" },
+  { "name": "type:test", "color": "F9D0C4", "description": "Tests" },
+  { "name": "type:chore", "color": "6A737D", "description": "Maintenance, release, tooling" },
+  { "name": "type:ci", "color": "0052CC", "description": "CI and automation" },
+  { "name": "area:game", "color": "C2E0C6", "description": "Mini games" },
+  { "name": "area:quiz", "color": "C2E0C6", "description": "Quiz and content" },
+  { "name": "area:catalog", "color": "C2E0C6", "description": "Sign catalog and licenses" },
+  { "name": "area:navi", "color": "C2E0C6", "description": "NaviHelper events" },
+  { "name": "area:vehicle", "color": "C2E0C6", "description": "Vehicle SDK and driving state" },
+  { "name": "area:infra", "color": "C2E0C6", "description": "Build, scripts, emulator" },
+  { "name": "priority:high", "color": "B60205", "description": "" },
+  { "name": "priority:medium", "color": "FBCA04", "description": "" },
+  { "name": "priority:low", "color": "C5DEF5", "description": "" }
+]

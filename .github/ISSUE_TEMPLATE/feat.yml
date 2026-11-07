@@ -1,0 +1,13 @@
+name: feat
+description: New feature
+title: "feat: "
+labels: ["type:feat"]
+body:
+  - type: textarea
+    attributes:
+      label: Summary
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Done when

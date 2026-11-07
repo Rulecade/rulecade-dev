@@ -1,0 +1,10 @@
+name: test
+description: Tests
+title: "test: "
+labels: ["type:test"]
+body:
+  - type: textarea
+    attributes:
+      label: Summary
+    validations:
+      required: true

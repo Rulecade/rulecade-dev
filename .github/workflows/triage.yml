@@ -1,0 +1,32 @@
+name: Triage
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Assign author
+        env:
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.issue.user.login || github.event.pull_request.user.login }}
+        run: gh issue edit "$NUMBER" --add-assignee "$AUTHOR"
+      - name: Label PR by title type
+        if: github.event_name == 'pull_request_target'
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          type=$(printf '%s' "$TITLE" | sed -nE 's/^(feat|fix|docs|refactor|test|chore|ci)(\([a-z0-9-]+\))?!?: .*/\1/p')
+          if [ -n "$type" ]; then gh pr edit "$NUMBER" --add-label "type:$type"; fi

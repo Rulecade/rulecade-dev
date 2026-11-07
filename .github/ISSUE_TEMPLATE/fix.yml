@@ -1,0 +1,16 @@
+name: fix
+description: Bug fix
+title: "fix: "
+labels: ["type:fix"]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    attributes:
+      label: Expected

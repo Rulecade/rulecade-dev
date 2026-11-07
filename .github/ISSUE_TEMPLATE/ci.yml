@@ -1,0 +1,10 @@
+name: ci
+description: CI and automation
+title: "ci: "
+labels: ["type:ci"]
+body:
+  - type: textarea
+    attributes:
+      label: Summary
+    validations:
+      required: true
