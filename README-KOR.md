@@ -46,10 +46,12 @@ Pleos Connect Emulator v2.1.0 (Android 14, API 34) · Kotlin · Jetpack Compose 
 | 경로 | 내용 |
 | --- | --- |
 | `app/` | Android 앱 |
-| `scripts/` | 에뮬레이터 제어(`emu.sh`, `emu.cmd`)와 브랜치 정리(`sync.sh`) |
+| `scripts/` | 에뮬레이터 제어(`emu.sh`, `emu.cmd`) |
 | `apk/` | 심사용 릴리스 APK |
 
+<!-- dev -->
 기여 방법: [CONTRIBUTING.md](CONTRIBUTING.md)
+<!-- /dev -->
 
 ---
 

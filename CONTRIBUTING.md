@@ -12,4 +12,6 @@ The first Gradle build enables the commit hooks. On Windows, run `.sh` scripts w
 
 Release: `scripts/bump.sh [patch|minor|major]` in a `chore` PR. Merging it tags `vX.Y.Z` and publishes a signed APK.
 
+Submission: `scripts/publish.sh vX.Y.Z` (dry run), then `--push` to the submission repo.
+
 No personal names, handles, or AI attribution in commits, PRs, or code.

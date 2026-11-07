@@ -46,10 +46,12 @@ Pleos Connect Emulator v2.1.0 (Android 14, API 34) · Kotlin · Jetpack Compose 
 | Path | What |
 | --- | --- |
 | `app/` | Android app |
-| `scripts/` | Emulator control (`emu.sh`, `emu.cmd`) and branch cleanup (`sync.sh`) |
+| `scripts/` | Emulator control (`emu.sh`, `emu.cmd`) |
 | `apk/` | Release APKs for review |
 
+<!-- dev -->
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+<!-- /dev -->
 
 ---
 
