@@ -8,19 +8,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import io.github.rulecade.ui.component.PixelWordmark
+import io.github.rulecade.ui.theme.Radius
+import io.github.rulecade.ui.theme.RulecadeTheme
+import io.github.rulecade.ui.theme.Spacing
 
 sealed interface Connection {
     data object Connecting : Connection
@@ -28,102 +27,72 @@ sealed interface Connection {
     data class Failed(val reason: String) : Connection
 }
 
-private val Night = Color(0xFF0A0F1C)
-private val Deep = Color(0xFF0B2B3C)
-private val CardColor = Color(0xFF121C2E)
-private val Teal = Color(0xFF38E1C6)
-private val Blue = Color(0xFF5B8CFF)
-private val Muted = Color(0xFF9FB3C8)
-private val Danger = Color(0xFFFF6B6B)
-private val Amber = Color(0xFFFFC857)
-
 @Composable
 fun HelloScreen(connection: Connection, doorPosition: Int?) {
-    Box(
+    Column(
         Modifier
             .fillMaxSize()
-            .background(Brush.linearGradient(listOf(Night, Deep))),
-        contentAlignment = Alignment.Center
+            .background(RulecadeTheme.colors.backgroundPrimary),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.extraLarge, Alignment.CenterVertically)
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp)
-        ) {
-            Text(
-                "Rulecade",
-                color = Color.White,
-                fontSize = 72.sp,
-                fontWeight = FontWeight.ExtraBold
-            )
-            Text(
-                "Traffic rules, arcade style",
-                style = TextStyle(brush = Brush.horizontalGradient(listOf(Teal, Blue))),
-                fontSize = 28.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            DoorCard(doorPosition, Modifier.padding(top = 40.dp))
-            StatusChip(connection)
-        }
+        PixelWordmark(cell = 12.dp)
+        DoorCard(doorPosition)
+        StatusChip(connection)
     }
 }
 
 @Composable
-private fun DoorCard(doorPosition: Int?, modifier: Modifier = Modifier) {
+private fun DoorCard(doorPosition: Int?) {
+    val colors = RulecadeTheme.colors
+    val type = RulecadeTheme.typography
     Column(
-        modifier
-            .width(520.dp)
-            .background(CardColor, RoundedCornerShape(32.dp))
-            .padding(horizontal = 40.dp, vertical = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        Modifier
+            .widthIn(min = 520.dp)
+            .background(colors.surfaceCard, RoundedCornerShape(Radius.card))
+            .padding(Spacing.extraLarge),
+        verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)
     ) {
-        Text(
-            "DRIVER DOOR",
-            color = Muted,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 3.sp
-        )
+        Text("Driver door", style = type.label, color = colors.textTertiary)
         Row(
             verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(20.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.medium)
         ) {
-            Text(
-                doorPosition?.toString() ?: "–",
-                color = Color.White,
-                fontSize = 96.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Text(doorPosition?.toString() ?: "–", style = type.headlineLarge)
             Text(
                 when (doorPosition) {
                     null -> "Waiting"
                     0 -> "Closed"
                     else -> "Open"
                 },
-                color = if (doorPosition == null || doorPosition == 0) Teal else Amber,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(bottom = 20.dp)
+                style = type.titleSmall,
+                color = if ((doorPosition ?: 0) == 0) colors.accent else colors.gradeGold
             )
         }
-        Text("Vehicle SDK · DoorArea ROW_1_LEFT", color = Muted, fontSize = 16.sp)
+        Text(
+            "Vehicle SDK · DoorArea ROW_1_LEFT",
+            style = type.bodyMedium,
+            color = colors.textTertiary
+        )
     }
 }
 
 @Composable
 private fun StatusChip(connection: Connection) {
-    val (color, label) = when (connection) {
-        Connection.Connecting -> Amber to "Connecting to vehicle service…"
-        Connection.Connected -> Teal to "Connected to vehicle service"
-        is Connection.Failed -> Danger to connection.reason
+    val colors = RulecadeTheme.colors
+    val (dot, label) = when (connection) {
+        Connection.Connecting -> colors.gradeGoldLine to "Connecting to vehicle service…"
+        Connection.Connected -> colors.accent to "Connected to vehicle service"
+        is Connection.Failed -> colors.wrong to connection.reason
     }
     Row(
         Modifier
-            .background(CardColor, RoundedCornerShape(50))
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .background(colors.buttonBasicEnabled, CircleShape)
+            .padding(horizontal = Spacing.medium, vertical = Spacing.small),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.small)
     ) {
-        Box(Modifier.size(12.dp).background(color, CircleShape))
-        Text(label, color = Muted, fontSize = 18.sp)
+        Box(Modifier.size(Spacing.small).background(dot, CircleShape))
+        Text(label, style = RulecadeTheme.typography.bodyMedium, color = colors.textSecondary)
     }
 }
