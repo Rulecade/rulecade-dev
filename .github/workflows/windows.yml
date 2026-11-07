@@ -20,10 +20,10 @@ jobs:
         shell: bash
         run: |
           for f in .githooks/commit-msg scripts/*.sh gradlew; do
-            if grep -q $'\r' "$f"; then echo "CRLF in $f"; exit 1; fi
+            if grep -qU $'\r' "$f"; then echo "CRLF in $f"; exit 1; fi
           done
           for f in scripts/emu.cmd scripts/emu.ps1 gradlew.bat; do
-            if ! grep -q $'\r' "$f"; then echo "LF-only in $f"; exit 1; fi
+            if ! grep -qU $'\r' "$f"; then echo "LF-only in $f"; exit 1; fi
           done
       - name: PowerShell 5.1 parses emu.ps1
         shell: powershell
