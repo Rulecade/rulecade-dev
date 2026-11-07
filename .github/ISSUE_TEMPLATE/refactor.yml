@@ -1,0 +1,10 @@
+name: refactor
+description: Code change without behavior change
+title: "refactor: "
+labels: ["type:refactor"]
+body:
+  - type: textarea
+    attributes:
+      label: Summary
+    validations:
+      required: true

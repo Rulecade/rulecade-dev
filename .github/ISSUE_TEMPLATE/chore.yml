@@ -1,0 +1,10 @@
+name: chore
+description: Maintenance, release, tooling
+title: "chore: "
+labels: ["type:chore"]
+body:
+  - type: textarea
+    attributes:
+      label: Summary
+    validations:
+      required: true

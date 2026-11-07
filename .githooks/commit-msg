@@ -1,0 +1,12 @@
+#!/bin/sh
+# Enforces Conventional Commits and blocks AI attribution.
+header=$(head -n 1 "$1")
+case "$header" in Revert*|fixup!*|squash!*) exit 0 ;; esac
+if ! printf '%s' "$header" | grep -Eq '^(feat|fix|docs|refactor|test|chore|ci)(\([a-z0-9-]+\))?!?: .+'; then
+  echo "commit-msg: use Conventional Commits, e.g. 'feat(game): add lane choice runner'" >&2
+  exit 1
+fi
+if grep -v '^#' "$1" | grep -Eiq 'co-authored-by:.*(claude|anthropic)|generated with .*claude'; then
+  echo "commit-msg: AI attribution is not allowed" >&2
+  exit 1
+fi

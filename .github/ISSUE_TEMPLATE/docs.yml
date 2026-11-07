@@ -1,0 +1,10 @@
+name: docs
+description: Documentation
+title: "docs: "
+labels: ["type:docs"]
+body:
+  - type: textarea
+    attributes:
+      label: Summary
+    validations:
+      required: true

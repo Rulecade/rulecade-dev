@@ -1,5 +1,7 @@
 # Rulecade
 
+**English** | [한국어](README-KOR.md)
+
 Learn traffic rules through quick arcade games while the car is parked or charging — built for Pleos Connect.
 
 ## Run
@@ -28,8 +30,10 @@ Release builds go in [`apk/`](apk/).
 | Path | What |
 | --- | --- |
 | `app/` | Android app (Kotlin, Jetpack Compose) |
-| `scripts/emu.sh` | Emulator control (`start` · `wait` · `stop` · `status` · `console`) |
+| `scripts/` | Emulator control (`emu.sh`) and branch cleanup (`sync.sh`) |
 | `apk/` | Release APKs for review |
+
+Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ---
 
