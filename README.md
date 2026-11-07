@@ -4,33 +4,49 @@
 
 Learn traffic rules through quick arcade games while the car is parked or charging — built for Pleos Connect.
 
+## Setup
+
+1. Install Android Studio. On Windows, also install Git for Windows and turn on **Windows Hypervisor Platform**.
+2. **SDK Manager → SDK Update Sites**: add the Pleos Connect system image, then install it for API 34.
+   - macOS (Apple Silicon): `https://nexus-playground.pleos.ai/repository/raw-releases/connect-avd/2.x/crp-arm64-sys-img.xml`
+   - Windows / Linux: `https://nexus-playground.pleos.ai/repository/raw-releases/connect-avd/2.x/crp-sys-img.xml`
+3. **Device Manager**: Automotive → Pleos Connect v2.1.0, API 34, Cold boot, 4 GB+ RAM. AVD names containing `pleos` are picked up; otherwise set `PLEOS_AVD`.
+4. Open the project once in Android Studio (writes `local.properties`). For command-line builds without a JDK 17+, point `JAVA_HOME` to Android Studio's `jbr`.
+
+If the emulator renders badly on integrated graphics, set `PLEOS_GPU=angle_indirect` or `swiftshader_indirect`. See the [setup guide](https://document.pleos.ai/en/docs/connect/guide/getting-started/application-development/setup-connect-sdk-emulator).
+
 ## Run
 
+macOS / Linux:
+
 ```bash
-scripts/emu.sh start && scripts/emu.sh wait
+scripts/emu.sh start
+scripts/emu.sh wait
 ./gradlew installDebug
-adb shell am start -n io.github.rulecade/.MainActivity
+scripts/emu.sh launch
 ```
 
-Virtual Console: `scripts/emu.sh console` → http://127.0.0.1:8282
+Windows (PowerShell or cmd):
 
-## Test environment
+```bat
+scripts\emu.cmd start
+scripts\emu.cmd wait
+.\gradlew.bat installDebug
+scripts\emu.cmd launch
+```
 
-- Pleos Connect Emulator v2.1.0 (Android 14, API 34), AVD with Cold boot
-- Android SDK with the Pleos Connect system image ([setup guide](https://document.pleos.ai/docs/connect/guide/getting-started/application-development/setup-connect-sdk-emulator))
-- JDK 17+, Gradle wrapper included
-- Pleos Vehicle SDK 2.3.2 (resolved from the Pleos Maven repository at build time)
+Virtual Console: `emu console` → http://127.0.0.1:8282 (`PLEOS_CONSOLE_PORT` to change).
 
-## APK
+## Stack
 
-Release builds go in [`apk/`](apk/).
+Pleos Connect Emulator v2.1.0 (Android 14, API 34) · Kotlin · Jetpack Compose · Pleos Vehicle SDK 2.3.2
 
 ## Layout
 
 | Path | What |
 | --- | --- |
-| `app/` | Android app (Kotlin, Jetpack Compose) |
-| `scripts/` | Emulator control (`emu.sh`) and branch cleanup (`sync.sh`) |
+| `app/` | Android app |
+| `scripts/` | Emulator control (`emu.sh`, `emu.cmd`) and branch cleanup (`sync.sh`) |
 | `apk/` | Release APKs for review |
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)

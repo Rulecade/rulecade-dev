@@ -4,33 +4,49 @@
 
 정차·충전 중에 짧은 아케이드 게임으로 교통법규를 익히는 Pleos Connect 앱입니다.
 
+## 설정
+
+1. Android Studio를 설치합니다. Windows는 Git for Windows도 설치하고 **Windows 하이퍼바이저 플랫폼**을 켭니다.
+2. **SDK Manager → SDK Update Sites**: Pleos Connect 시스템 이미지를 추가하고 API 34용으로 설치합니다.
+   - macOS (Apple Silicon): `https://nexus-playground.pleos.ai/repository/raw-releases/connect-avd/2.x/crp-arm64-sys-img.xml`
+   - Windows / Linux: `https://nexus-playground.pleos.ai/repository/raw-releases/connect-avd/2.x/crp-sys-img.xml`
+3. **Device Manager**: Automotive → Pleos Connect v2.1.0, API 34, Cold boot, RAM 4GB 이상. 이름에 `pleos`가 들어간 AVD는 자동으로 잡히고, 아니면 `PLEOS_AVD`를 지정합니다.
+4. Android Studio에서 프로젝트를 한 번 엽니다(`local.properties` 생성). JDK 17 이상이 없으면 명령줄 빌드용 `JAVA_HOME`을 Android Studio의 `jbr`로 지정합니다.
+
+내장 그래픽에서 화면이 깨지면 `PLEOS_GPU=angle_indirect` 또는 `swiftshader_indirect`로 지정합니다. [설정 가이드](https://document.pleos.ai/en/docs/connect/guide/getting-started/application-development/setup-connect-sdk-emulator)
+
 ## 실행
 
+macOS / Linux:
+
 ```bash
-scripts/emu.sh start && scripts/emu.sh wait
+scripts/emu.sh start
+scripts/emu.sh wait
 ./gradlew installDebug
-adb shell am start -n io.github.rulecade/.MainActivity
+scripts/emu.sh launch
 ```
 
-Virtual Console: `scripts/emu.sh console` → http://127.0.0.1:8282
+Windows (PowerShell 또는 cmd):
 
-## 테스트 환경
+```bat
+scripts\emu.cmd start
+scripts\emu.cmd wait
+.\gradlew.bat installDebug
+scripts\emu.cmd launch
+```
 
-- Pleos Connect Emulator v2.1.0 (Android 14, API 34), Cold boot AVD
-- Pleos Connect 시스템 이미지가 설치된 Android SDK ([설정 가이드](https://document.pleos.ai/docs/connect/guide/getting-started/application-development/setup-connect-sdk-emulator))
-- JDK 17 이상, Gradle wrapper 포함
-- Pleos Vehicle SDK 2.3.2 (빌드할 때 Pleos Maven 저장소에서 받음)
+Virtual Console: `emu console` → http://127.0.0.1:8282 (`PLEOS_CONSOLE_PORT`로 변경)
 
-## APK
+## 스택
 
-릴리스 빌드는 [`apk/`](apk/)에 있습니다.
+Pleos Connect Emulator v2.1.0 (Android 14, API 34) · Kotlin · Jetpack Compose · Pleos Vehicle SDK 2.3.2
 
 ## 구성
 
 | 경로 | 내용 |
 | --- | --- |
-| `app/` | Android 앱 (Kotlin, Jetpack Compose) |
-| `scripts/` | 에뮬레이터 제어(`emu.sh`)와 브랜치 정리(`sync.sh`) |
+| `app/` | Android 앱 |
+| `scripts/` | 에뮬레이터 제어(`emu.sh`, `emu.cmd`)와 브랜치 정리(`sync.sh`) |
 | `apk/` | 심사용 릴리스 APK |
 
 기여 방법: [CONTRIBUTING.md](CONTRIBUTING.md)
