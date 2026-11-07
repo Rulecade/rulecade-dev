@@ -4,6 +4,7 @@ kotlin = "2.3.20"
 activityCompose = "1.13.0"
 composeBom = "2026.03.01"
 pleosVehicle = "2.3.2"
+ktlint = "14.2.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
@@ -15,3 +16,4 @@ pleos-vehicle = { module = "ai.pleos.playground:Vehicle", version.ref = "pleosVe
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }

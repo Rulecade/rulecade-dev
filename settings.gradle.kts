@@ -24,4 +24,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Rulecade"
+
+// Point git at the repo hooks (commit-msg checks) on the first build of a fresh clone.
+runCatching { providers.exec { commandLine("git", "config", "core.hooksPath", ".githooks") }.result.get() }
 include(":app")

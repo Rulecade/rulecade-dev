@@ -43,18 +43,23 @@ fun HelloScreen(connection: Connection, doorPosition: Int?) {
         Modifier
             .fillMaxSize()
             .background(Brush.linearGradient(listOf(Night, Deep))),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            Text("Rulecade", color = Color.White, fontSize = 72.sp, fontWeight = FontWeight.ExtraBold)
+            Text(
+                "Rulecade",
+                color = Color.White,
+                fontSize = 72.sp,
+                fontWeight = FontWeight.ExtraBold
+            )
             Text(
                 "Traffic rules, arcade style",
                 style = TextStyle(brush = Brush.horizontalGradient(listOf(Teal, Blue))),
                 fontSize = 28.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.SemiBold
             )
             DoorCard(doorPosition, Modifier.padding(top = 40.dp))
             StatusChip(connection)
@@ -69,11 +74,25 @@ private fun DoorCard(doorPosition: Int?, modifier: Modifier = Modifier) {
             .width(520.dp)
             .background(CardColor, RoundedCornerShape(32.dp))
             .padding(horizontal = 40.dp, vertical = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("DRIVER DOOR", color = Muted, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 3.sp)
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            Text(doorPosition?.toString() ?: "–", color = Color.White, fontSize = 96.sp, fontWeight = FontWeight.Bold)
+        Text(
+            "DRIVER DOOR",
+            color = Muted,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 3.sp
+        )
+        Row(
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            Text(
+                doorPosition?.toString() ?: "–",
+                color = Color.White,
+                fontSize = 96.sp,
+                fontWeight = FontWeight.Bold
+            )
             Text(
                 when (doorPosition) {
                     null -> "Waiting"
@@ -83,7 +102,7 @@ private fun DoorCard(doorPosition: Int?, modifier: Modifier = Modifier) {
                 color = if (doorPosition == null || doorPosition == 0) Teal else Amber,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(bottom = 20.dp),
+                modifier = Modifier.padding(bottom = 20.dp)
             )
         }
         Text("Vehicle SDK · DoorArea ROW_1_LEFT", color = Muted, fontSize = 16.sp)
@@ -102,7 +121,7 @@ private fun StatusChip(connection: Connection) {
             .background(CardColor, RoundedCornerShape(50))
             .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(Modifier.size(12.dp).background(color, CircleShape))
         Text(label, color = Muted, fontSize = 18.sp)

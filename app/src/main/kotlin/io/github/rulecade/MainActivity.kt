@@ -59,8 +59,14 @@ class MainActivity : ComponentActivity() {
         if (connection == Connection.Connected || isDestroyed) return
         door?.getCurrentDoorPosition(
             area = driverDoor,
-            onComplete = { pos -> runOnUiThread { doorPosition = pos; connection = Connection.Connected } },
-            onFailed = { report("Door read failed", it) },
+            onComplete = { pos ->
+                runOnUiThread {
+                    doorPosition = pos
+                    connection =
+                        Connection.Connected
+                }
+            },
+            onFailed = { report("Door read failed", it) }
         )
         if (attempt < MAX_READ_ATTEMPTS) mainHandler.postDelayed({ readDoor(attempt + 1) }, 1_000)
     }

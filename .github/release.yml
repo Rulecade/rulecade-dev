@@ -1,0 +1,8 @@
+changelog:
+  categories:
+    - title: Features
+      labels: ["type:feat"]
+    - title: Fixes
+      labels: ["type:fix"]
+    - title: Other
+      labels: ["*"]

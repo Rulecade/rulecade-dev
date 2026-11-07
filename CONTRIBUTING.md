@@ -8,6 +8,8 @@
 
 Types: `feat` `fix` `docs` `refactor` `test` `chore` `ci`
 
-Once after cloning: `git config core.hooksPath .githooks`. On Windows, run `.sh` scripts with Git Bash.
+The first Gradle build enables the commit hooks. On Windows, run `.sh` scripts with Git Bash.
+
+Release: `scripts/bump.sh [patch|minor|major]` in a `chore` PR. Merging it tags `vX.Y.Z` and publishes a signed APK.
 
 No personal names, handles, or AI attribution in commits, PRs, or code.

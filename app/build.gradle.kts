@@ -1,7 +1,12 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.ktlint)
 }
+
+val appVersion = providers.gradleProperty("rulecade.version").get()
+val (major, minor, patch) = appVersion.split('.').map(String::toInt)
+val releaseKeystore = providers.environmentVariable("RELEASE_KEYSTORE").orNull
 
 android {
     namespace = "io.github.rulecade"
@@ -11,8 +16,25 @@ android {
         applicationId = "io.github.rulecade"
         minSdk = 28
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = major * 10_000 + minor * 100 + patch
+        versionName = appVersion
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = providers.environmentVariable("RELEASE_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("RELEASE_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("RELEASE_KEYSTORE_PASSWORD").get()
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.findByName("release")
+        }
     }
 
     compileOptions {
