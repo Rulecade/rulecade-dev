@@ -22,8 +22,7 @@ macOS / Linux:
 ```bash
 scripts/emu.sh start
 scripts/emu.sh wait
-./gradlew installDebug
-scripts/emu.sh launch
+scripts/emu.sh run
 ```
 
 Windows (PowerShell or cmd):
@@ -31,11 +30,12 @@ Windows (PowerShell or cmd):
 ```bat
 scripts\emu.cmd start
 scripts\emu.cmd wait
-.\gradlew.bat installDebug
-scripts\emu.cmd launch
+scripts\emu.cmd run
 ```
 
 Virtual Console: `emu console` → http://127.0.0.1:8282 (`PLEOS_CONSOLE_PORT` to change).
+
+Day/night like the car: `emu theme day|night`. Slow animations: `emu anim 10` (`emu anim 1` restores). App window screenshot for PRs: `emu shot file.png`.
 
 ## Stack
 

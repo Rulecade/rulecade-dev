@@ -13,6 +13,9 @@ ADB="$SDK/platform-tools/adb"
 LOG="${TMPDIR:-/tmp}/pleos-emulator.log"
 CONSOLE_PORT="${PLEOS_CONSOLE_PORT:-8282}"
 GPU="${PLEOS_GPU:-host}"
+APP="io.github.rulecade"
+# App window on the Connect-S display (2560x1440, no split): x y width height
+WINDOW="854 93 1678 1206"
 
 pick_avd() {
   [ -n "$AVD" ] || AVD="$("$EMULATOR" -list-avds | grep -i pleos | head -n 1 || true)"
@@ -53,9 +56,51 @@ case "${1:-}" in
     open_url "http://127.0.0.1:$CONSOLE_PORT"
     ;;
   launch)
-    "$ADB" shell am start -n io.github.rulecade/.MainActivity
+    "$ADB" shell am start -n "$APP/.MainActivity"
+    ;;
+  run)
+    # Build, install, and cold-start. Pleos apps such as navigation can take the front right
+    # after boot or a day/night switch, so bring the app back until it stays on top.
+    (cd "$(dirname "$0")/.." && ./gradlew -q installDebug)
+    "$ADB" shell am force-stop "$APP"
+    for _ in 1 2 3 4 5; do
+      "$ADB" shell am start -n "$APP/.MainActivity" >/dev/null 2>&1
+      sleep 3
+      case "$("$ADB" shell dumpsys activity activities | grep topResumedActivity)" in
+        *"$APP/"*) echo "Running."; exit 0 ;;
+      esac
+    done
+    echo "Another app keeps the front. Try 'launch' again."; exit 1
+    ;;
+  theme)
+    case "${2:-}" in
+      day|night|sensor) "$ADB" shell cmd car_service day-night-mode "$2" ;;
+      *) echo "usage: $0 theme {day|night|sensor}"; exit 1 ;;
+    esac
+    ;;
+  anim)
+    # Slow motion for checking or recording animations (e.g. 10); 1 restores normal speed.
+    scale="${2:-1}"
+    for key in animator_duration_scale transition_animation_scale window_animation_scale; do
+      "$ADB" shell settings put global "$key" "$scale"
+    done
+    echo "Animation scale: $scale"
+    ;;
+  shot)
+    # PR screenshot: the app window only, without the Pleos system UI.
+    out="${2:-shot.png}"
+    "$ADB" exec-out screencap -p >"$out"
+    read -r x y w h <<<"$WINDOW"
+    if command -v sips >/dev/null; then
+      sips -c "$h" "$w" --cropOffset "$y" "$x" "$out" >/dev/null
+    elif command -v magick >/dev/null; then
+      magick "$out" -crop "${w}x${h}+${x}+${y}" +repage "$out"
+    else
+      echo "No sips or ImageMagick: kept the full display."
+    fi
+    echo "Saved $out"
     ;;
   *)
-    echo "usage: $0 {start|wait|stop|status|console|launch}"; exit 1
+    echo "usage: $0 {start|wait|stop|status|console|launch|run|theme|anim|shot}"; exit 1
     ;;
 esac
