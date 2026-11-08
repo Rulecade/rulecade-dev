@@ -16,6 +16,8 @@ class QuizSessionTest {
         choices = listOf("a", "b", "c", "d"),
         answer = answer,
         explanation = "why",
+        difficulty = Difficulty.Normal,
+        checked = "2026-11-08",
         basis = "law"
     )
 

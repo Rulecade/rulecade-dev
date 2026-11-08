@@ -15,3 +15,12 @@ Release: `scripts/bump.sh [patch|minor|major]` in a `chore` PR. Merging it tags 
 Submission: `scripts/publish.sh vX.Y.Z` (dry run), then `--push` to the submission repo.
 
 No personal names, handles, or AI attribution in commits, PRs, or code.
+
+## Content
+
+Wrong legal information must never ship, in any build.
+
+- Check every fact against the current law text on [law.go.kr](https://www.law.go.kr), including its effective date, before it lands.
+- Each question cites the article in `basis`, sets `checked` to the date of that comparison, and has a `difficulty`.
+- If a fact cannot be confirmed, leave it out.
+- Choices are shuffled every round, so no choice may depend on its position ("all of the above" and the like).
