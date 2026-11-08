@@ -22,8 +22,7 @@ macOS / Linux:
 ```bash
 scripts/emu.sh start
 scripts/emu.sh wait
-./gradlew installDebug
-scripts/emu.sh launch
+scripts/emu.sh run
 ```
 
 Windows (PowerShell 또는 cmd):
@@ -31,11 +30,12 @@ Windows (PowerShell 또는 cmd):
 ```bat
 scripts\emu.cmd start
 scripts\emu.cmd wait
-.\gradlew.bat installDebug
-scripts\emu.cmd launch
+scripts\emu.cmd run
 ```
 
 Virtual Console: `emu console` → http://127.0.0.1:8282 (`PLEOS_CONSOLE_PORT`로 변경)
+
+차량처럼 주간/야간 전환: `emu theme day|night`. 애니메이션 느리게: `emu anim 10`(`emu anim 1`로 복구). PR용 앱 창 스크린샷: `emu shot file.png`.
 
 ## 스택
 

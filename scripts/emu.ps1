@@ -1,9 +1,13 @@
 # Runs the Pleos Connect emulator outside Android Studio (Windows).
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('start', 'wait', 'stop', 'status', 'console', 'launch')]
-    [string]$Command
+    [ValidateSet('start', 'wait', 'stop', 'status', 'console', 'launch', 'run', 'theme', 'anim', 'shot')]
+    [string]$Command,
+    [Parameter(Position = 1)]
+    [string]$Value
 )
+
+Add-Type -AssemblyName System.Drawing
 
 $Sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME }
        elseif ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT }
@@ -13,6 +17,9 @@ $Adb = Join-Path $Sdk 'platform-tools\adb.exe'
 $Log = Join-Path $env:TEMP 'pleos-emulator.log'
 $ConsolePort = if ($env:PLEOS_CONSOLE_PORT) { $env:PLEOS_CONSOLE_PORT } else { '8282' }
 $Gpu = if ($env:PLEOS_GPU) { $env:PLEOS_GPU } else { 'host' }
+$App = 'io.github.rulecade'
+# App window on the Connect-S display (2560x1440, no split)
+$Window = [System.Drawing.Rectangle]::new(854, 93, 1678, 1206)
 
 function Get-PleosAvd {
     if ($env:PLEOS_AVD) { return $env:PLEOS_AVD }
@@ -50,9 +57,56 @@ switch ($Command) {
         Write-Host "Virtual Console: $url"
         Start-Process $url
     }
-    'launch' { & $Adb shell am start -n io.github.rulecade/.MainActivity }
+    'launch' { & $Adb shell am start -n "$App/.MainActivity" }
+    'run' {
+        # Build, install, and cold-start. Pleos apps such as navigation can take the front right
+        # after boot or a day/night switch, so bring the app back until it stays on top.
+        & (Join-Path $PSScriptRoot '..\gradlew.bat') -q -p (Join-Path $PSScriptRoot '..') installDebug
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $Adb shell am force-stop $App
+        foreach ($attempt in 1..5) {
+            & $Adb shell am start -n "$App/.MainActivity" 2>&1 | Out-Null
+            Start-Sleep -Seconds 3
+            if ((& $Adb shell dumpsys activity activities) -match "topResumedActivity.*$App/") {
+                Write-Host 'Running.'
+                exit 0
+            }
+        }
+        Write-Host "Another app keeps the front. Try 'launch' again."
+        exit 1
+    }
+    'theme' {
+        if ($Value -notin 'day', 'night', 'sensor') {
+            Write-Host 'usage: scripts\emu.cmd theme {day|night|sensor}'
+            exit 1
+        }
+        & $Adb shell cmd car_service day-night-mode $Value
+    }
+    'anim' {
+        # Slow motion for checking or recording animations (e.g. 10); 1 restores normal speed.
+        $scale = if ($Value) { $Value } else { '1' }
+        foreach ($key in 'animator_duration_scale', 'transition_animation_scale', 'window_animation_scale') {
+            & $Adb shell settings put global $key $scale
+        }
+        Write-Host "Animation scale: $scale"
+    }
+    'shot' {
+        # PR screenshot: the app window only, without the Pleos system UI.
+        $out = [System.IO.Path]::GetFullPath($(if ($Value) { $Value } else { 'shot.png' }))
+        $full = "$out.full.png"
+        & $Adb shell screencap -p /sdcard/rulecade-shot.png
+        & $Adb pull /sdcard/rulecade-shot.png $full | Out-Null
+        & $Adb shell rm /sdcard/rulecade-shot.png
+        $image = [System.Drawing.Bitmap]::FromFile($full)
+        $crop = $image.Clone($Window, $image.PixelFormat)
+        $image.Dispose()
+        $crop.Save($out, [System.Drawing.Imaging.ImageFormat]::Png)
+        $crop.Dispose()
+        Remove-Item $full
+        Write-Host "Saved $out"
+    }
     default {
-        Write-Host 'usage: scripts\emu.cmd {start|wait|stop|status|console|launch}'
+        Write-Host 'usage: scripts\emu.cmd {start|wait|stop|status|console|launch|run|theme|anim|shot}'
         exit 1
     }
 }
