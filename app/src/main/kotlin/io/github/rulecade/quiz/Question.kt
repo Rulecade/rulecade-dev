@@ -20,6 +20,21 @@ enum class License {
     City
 }
 
+// Ranked rounds draw every difficulty (unsolved first); the tag drives practice and display.
+@Serializable
+enum class Difficulty {
+    @SerialName("easy")
+    Easy,
+
+    @SerialName("normal")
+    Normal,
+
+    @SerialName("hard")
+    Hard
+}
+
+// `basis` cites the article, and `checked` is the date the facts were compared with the
+// current law text.
 @Serializable
 data class Question(
     val id: String,
@@ -28,6 +43,8 @@ data class Question(
     val choices: List<String>,
     val answer: Int,
     val explanation: String,
+    val difficulty: Difficulty,
+    val checked: String,
     val basis: String,
     val penalty: String? = null,
     val sign: String? = null

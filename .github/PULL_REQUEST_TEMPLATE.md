@@ -10,4 +10,5 @@ Closes #
 
 - [ ] Title and branch follow CONTRIBUTING
 - [ ] Screenshot attached (feat, fix)
+- [ ] Content changes: facts checked against the current law text on law.go.kr, `checked` updated
 - [ ] No personal names, handles, or AI attribution
