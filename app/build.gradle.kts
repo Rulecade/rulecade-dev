@@ -59,6 +59,9 @@ abstract class GenerateDesignTokens : DefaultTask() {
     @get:OutputDirectory
     abstract val kotlinDir: DirectoryProperty
 
+    @get:OutputDirectory
+    abstract val resDir: DirectoryProperty
+
     @get:OutputFile
     abstract val cssFile: RegularFileProperty
 
@@ -140,6 +143,21 @@ abstract class GenerateDesignTokens : DefaultTask() {
             }
         }
         cssFile.get().asFile.apply { parentFile.mkdirs() }.writeText(css)
+
+        // Window and splash backgrounds need the theme colors as resources.
+        for ((theme, folder) in listOf("light" to "values", "dark" to "values-night")) {
+            val xml = buildString {
+                appendLine("<?xml version=\"1.0\" encoding=\"utf-8\"?>")
+                appendLine("<resources>")
+                colors.getValue(theme).forEach { (key, hex) ->
+                    appendLine("    <color name=\"rc_$key\">${androidColor(hex)}</color>")
+                }
+                appendLine("</resources>")
+            }
+            resDir.get().file("$folder/rc_colors.xml").asFile
+                .apply { parentFile.mkdirs() }
+                .writeText(xml)
+        }
     }
 
     private fun group(root: Map<*, *>, key: String) =
@@ -152,12 +170,16 @@ abstract class GenerateDesignTokens : DefaultTask() {
         .mapIndexed { i, part -> if (i == 0) part else part.replaceFirstChar(Char::uppercase) }
         .joinToString("")
 
-    // "#RRGGBB" or "#RRGGBBAA" (CSS order) -> Color(0xAARRGGBB)
-    private fun color(hex: String): String {
+    // "#RRGGBB" or "#RRGGBBAA" (CSS order) -> "AARRGGBB"
+    private fun argb(hex: String): String {
         val digits = hex.removePrefix("#").uppercase()
         val alpha = if (digits.length == 8) digits.substring(6) else "FF"
-        return "Color(0x$alpha${digits.take(6)})"
+        return alpha + digits.take(6)
     }
+
+    private fun color(hex: String) = "Color(0x${argb(hex)})"
+
+    private fun androidColor(hex: String) = "#${argb(hex)}"
 }
 
 val generateDesignTokens = tasks.register<GenerateDesignTokens>("generateDesignTokens") {
@@ -170,6 +192,10 @@ androidComponents {
         variant.sources.kotlin?.addGeneratedSourceDirectory(
             generateDesignTokens,
             GenerateDesignTokens::kotlinDir
+        )
+        variant.sources.res?.addGeneratedSourceDirectory(
+            generateDesignTokens,
+            GenerateDesignTokens::resDir
         )
     }
 }
