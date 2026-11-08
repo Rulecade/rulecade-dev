@@ -200,6 +200,11 @@ androidComponents {
     }
 }
 
+// Content tests read the shipped question files, so a content change must rerun them.
+tasks.withType<Test>().configureEach {
+    inputs.dir("src/main/assets").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 ktlint {
     filter {
         exclude { it.file.invariantSeparatorsPath.contains("/build/generated/") }
