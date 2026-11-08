@@ -1,3 +1,20 @@
 <resources>
     <string name="app_name">Rulecade</string>
+    <string name="back">뒤로</string>
+    <string name="coming_soon">다음 업데이트에서 열려요</string>
+    <string name="quiz_game">퀴즈 게임</string>
+    <string name="law_library">법규 라이브러리</string>
+    <string name="law_library_short">라이브러리</string>
+    <string name="sign_catalog">표지판 도감</string>
+    <string name="sign_catalog_short">도감</string>
+    <string name="home_start_chip">3분 학습</string>
+    <string name="home_start_title">잠깐 멈춘 사이\n법규 하나 익혀요</string>
+    <string name="home_start_body">퀴즈 5문제 · 약 3분</string>
+    <string name="home_start_button">3분 학습 시작</string>
+    <string name="home_licenses">라이선스</string>
+    <string name="home_progress">%1$d / %2$d</string>
+    <string name="license_highway">고속도로</string>
+    <string name="license_intersection">교차로</string>
+    <string name="license_school_zone">어린이보호구역</string>
+    <string name="license_city">시내도로</string>
 </resources>

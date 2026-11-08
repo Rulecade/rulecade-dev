@@ -1,0 +1,225 @@
+package io.github.rulecade.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.rulecade.Destination
+import io.github.rulecade.R
+import io.github.rulecade.quiz.License
+import io.github.rulecade.ui.component.PixelWordmark
+import io.github.rulecade.ui.component.RcButton
+import io.github.rulecade.ui.component.RcButtonStyle
+import io.github.rulecade.ui.theme.Radius
+import io.github.rulecade.ui.theme.RulecadeTheme
+import io.github.rulecade.ui.theme.Sizes
+import io.github.rulecade.ui.theme.Spacing
+
+data class CourseSummary(val license: License, val total: Int, val solved: Int = 0)
+
+private val COMPACT_WIDTH = 1200.dp
+private val CHIP_HEIGHT = 56.dp
+private val BAR_HEIGHT = 12.dp
+private const val START_CARD_WEIGHT = 1.25f
+
+val License.label: Int
+    get() = when (this) {
+        License.Highway -> R.string.license_highway
+        License.Intersection -> R.string.license_intersection
+        License.SchoolZone -> R.string.license_school_zone
+        License.City -> R.string.license_city
+    }
+
+@Composable
+fun HomeScreen(
+    courses: List<CourseSummary>,
+    onOpen: (Destination) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val compact = maxWidth < COMPACT_WIDTH
+        val padding = if (compact) {
+            Modifier.padding(Spacing.extraLarge)
+        } else {
+            Modifier.padding(
+                horizontal = Spacing.screenHorizontal,
+                vertical = Spacing.screenVertical
+            )
+        }
+        Column(
+            padding.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(
+                if (compact) Spacing.large else Spacing.extraLarge
+            )
+        ) {
+            // Same height as a button so the wordmark stays put when top bar actions arrive.
+            Box(Modifier.height(Sizes.button), contentAlignment = Alignment.CenterStart) {
+                PixelWordmark()
+            }
+            if (compact) {
+                StartCard(onOpen, Modifier.fillMaxWidth(), expanded = false)
+                LicenseCard(courses, Modifier.fillMaxWidth(), expanded = false)
+                Spacer(Modifier.weight(1f))
+            } else {
+                Row(
+                    Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.extraLarge)
+                ) {
+                    StartCard(onOpen, Modifier.weight(START_CARD_WEIGHT).fillMaxHeight())
+                    LicenseCard(courses, Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+            MenuButtons(onOpen, compact)
+        }
+    }
+}
+
+@Composable
+private fun Card(modifier: Modifier, spacing: Dp, content: @Composable ColumnScope.() -> Unit) =
+    Column(
+        modifier
+            .background(RulecadeTheme.colors.surfaceCard, RoundedCornerShape(Radius.card))
+            .padding(Spacing.extraLarge),
+        verticalArrangement = Arrangement.spacedBy(spacing),
+        content = content
+    )
+
+@Composable
+private fun StartCard(onOpen: (Destination) -> Unit, modifier: Modifier, expanded: Boolean = true) {
+    val colors = RulecadeTheme.colors
+    val type = RulecadeTheme.typography
+    Card(modifier, Spacing.large) {
+        Box(
+            Modifier
+                .height(CHIP_HEIGHT)
+                .background(colors.accentSoft, CircleShape)
+                .padding(horizontal = Spacing.medium),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                stringResource(R.string.home_start_chip),
+                style = type.label,
+                color = colors.accent
+            )
+        }
+        Text(stringResource(R.string.home_start_title), style = type.headlineSmall)
+        Text(
+            stringResource(R.string.home_start_body),
+            style = type.bodyLarge,
+            color = colors.textTertiary
+        )
+        if (expanded) Spacer(Modifier.weight(1f))
+        RcButton(
+            text = stringResource(R.string.home_start_button),
+            onClick = { onOpen(Destination.Quiz) },
+            modifier = Modifier.fillMaxWidth(),
+            style = RcButtonStyle.Accent,
+            large = true
+        )
+    }
+}
+
+@Composable
+private fun LicenseCard(
+    courses: List<CourseSummary>,
+    modifier: Modifier,
+    expanded: Boolean = true
+) {
+    val type = RulecadeTheme.typography
+    Card(modifier, Spacing.medium) {
+        Text(stringResource(R.string.home_licenses), style = type.titleSmall)
+        Column(
+            if (expanded) Modifier.weight(1f) else Modifier,
+            verticalArrangement = if (expanded) {
+                Arrangement.SpaceAround
+            } else {
+                Arrangement.spacedBy(
+                    Spacing.large
+                )
+            }
+        ) {
+            courses.forEach { CourseRow(it) }
+        }
+    }
+}
+
+@Composable
+private fun CourseRow(course: CourseSummary) {
+    val colors = RulecadeTheme.colors
+    val type = RulecadeTheme.typography
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(course.license.label), style = type.bodyLarge)
+            Text(
+                stringResource(R.string.home_progress, course.solved, course.total),
+                style = type.bodyLarge,
+                color = colors.textTertiary
+            )
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(BAR_HEIGHT)
+                .background(colors.surfaceAccent, CircleShape)
+        ) {
+            val share = if (course.total == 0) 0f else course.solved.toFloat() / course.total
+            if (share > 0f) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(share)
+                        .fillMaxHeight()
+                        .background(colors.accent, CircleShape)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuButtons(onOpen: (Destination) -> Unit, compact: Boolean) {
+    val items = listOf(
+        Triple(Destination.Quiz, R.drawable.ic_quiz, R.string.quiz_game),
+        Triple(
+            Destination.Library,
+            R.drawable.ic_book,
+            if (compact) R.string.law_library_short else R.string.law_library
+        ),
+        Triple(
+            Destination.Catalog,
+            R.drawable.ic_sign,
+            if (compact) R.string.sign_catalog_short else R.string.sign_catalog
+        )
+    )
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(if (compact) Spacing.small else Spacing.medium)
+    ) {
+        items.forEach { (destination, icon, label) ->
+            RcButton(
+                text = stringResource(label),
+                onClick = { onOpen(destination) },
+                modifier = Modifier.weight(1f),
+                large = true,
+                icon = icon,
+                stacked = compact
+            )
+        }
+    }
+}

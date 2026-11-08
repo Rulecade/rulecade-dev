@@ -1,15 +1,21 @@
 package io.github.rulecade.ui.component
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import io.github.rulecade.ui.theme.Motion
 import io.github.rulecade.ui.theme.Radius
@@ -37,7 +44,10 @@ fun RcButton(
     modifier: Modifier = Modifier,
     style: RcButtonStyle = RcButtonStyle.Basic,
     large: Boolean = false,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    @DrawableRes icon: Int? = null,
+    iconOnly: Boolean = false,
+    stacked: Boolean = false
 ) {
     val colors = RulecadeTheme.colors
     val interaction = remember { MutableInteractionSource() }
@@ -75,10 +85,38 @@ fun RcButton(
                 role = Role.Button,
                 onClick = onClick
             )
-            .padding(horizontal = Spacing.extraLarge),
+            .padding(horizontal = if (iconOnly) Spacing.medium else Spacing.extraLarge),
         contentAlignment = Alignment.Center
     ) {
         val type = RulecadeTheme.typography
-        Text(text = text, color = content, style = if (large) type.buttonLarge else type.button)
+        val label = @Composable {
+            if (icon != null) {
+                Icon(
+                    painterResource(icon),
+                    contentDescription = if (iconOnly) text else null,
+                    modifier = Modifier.size(Sizes.icon),
+                    tint = content
+                )
+            }
+            if (!iconOnly) {
+                Text(
+                    text = text,
+                    color = content,
+                    style = if (large) type.buttonLarge else type.button,
+                    maxLines = 1
+                )
+            }
+        }
+        if (stacked) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)
+            ) { label() }
+        } else {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.small)
+            ) { label() }
+        }
     }
 }
