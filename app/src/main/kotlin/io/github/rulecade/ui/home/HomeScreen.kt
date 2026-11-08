@@ -52,7 +52,8 @@ val License.label: Int
 fun HomeScreen(
     courses: List<CourseSummary>,
     onOpen: (Destination) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    wordmarkModifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         val compact = maxWidth < COMPACT_WIDTH
@@ -72,7 +73,7 @@ fun HomeScreen(
         ) {
             // Same height as a button so the wordmark stays put when top bar actions arrive.
             Box(Modifier.height(Sizes.button), contentAlignment = Alignment.CenterStart) {
-                PixelWordmark()
+                PixelWordmark(wordmarkModifier)
             }
             if (compact) {
                 StartCard(onOpen, Modifier.fillMaxWidth(), expanded = false)

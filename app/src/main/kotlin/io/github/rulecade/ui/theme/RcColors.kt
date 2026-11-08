@@ -23,6 +23,7 @@ data class RcColors(
     val accentPressed: Color,
     val onAccent: Color,
     val accentSoft: Color,
+    val accentFlash: Color,
     val gradeSilver: Color,
     val gradeSilverSoft: Color,
     val gradeGold: Color,
