@@ -35,3 +35,16 @@ jobs:
           if { git log --format=%B "$RANGE"; printf '%s' "$BODY"; } | grep -Eiq 'co-authored-by:.*(claude|anthropic)|generated with .*claude'; then
             echo "::error::AI attribution is not allowed"; exit 1
           fi
+      - name: No unexpected top-level files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Add a new top-level file or folder to this list in the same PR when it is intended.
+          allowed='.editorconfig .gitattributes .githooks .github .gitignore CONTRIBUTING.md README-KOR.md README.md apk app build.gradle.kts design gradle gradle.properties gradlew gradlew.bat scripts settings.gradle.kts'
+          for entry in $(git diff --name-only --diff-filter=A "$BASE...$HEAD" | cut -d/ -f1 | sort -u); do
+            case " $allowed " in
+              *" $entry "*) ;;
+              *) echo "::error::Unexpected top-level entry: $entry"; exit 1 ;;
+            esac
+          done
