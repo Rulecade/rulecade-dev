@@ -1,0 +1,112 @@
+package io.github.rulecade.ui.quiz
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.rulecade.progress.ProgressHolder
+import io.github.rulecade.quiz.Answer
+import io.github.rulecade.quiz.License
+import io.github.rulecade.quiz.QuestionBank
+import io.github.rulecade.quiz.QuizItem
+import io.github.rulecade.quiz.QuizSession
+import java.time.LocalDate
+import kotlin.random.Random
+
+// One ranked round, kept in memory until its last answer.
+class RankedRound internal constructor(val license: License, private val session: QuizSession) {
+    var index by mutableIntStateOf(0)
+        private set
+
+    // The answer to the current question once it is given.
+    var answer by mutableStateOf<Answer?>(null)
+        private set
+
+    var streak by mutableIntStateOf(0)
+        private set
+
+    val total: Int get() = session.items.size
+
+    val item: QuizItem get() = session.items[index]
+
+    val answered: Int get() = index + if (answer == null) 0 else 1
+
+    val isFinished: Boolean get() = answered == total
+
+    val results: List<Answer> get() = session.results
+
+    internal fun choose(choice: Int): Answer {
+        check(answer == null) { "Already answered" }
+        return session.answer(choice).also {
+            answer = it
+            streak = if (it.correct) streak + 1 else 0
+        }
+    }
+
+    internal fun next() {
+        check(answer != null && !isFinished) { "Answer first" }
+        index++
+        answer = null
+    }
+}
+
+data class RoundResult(
+    val license: License,
+    val answers: List<Answer>,
+    val solvedBefore: Int,
+    val solvedAfter: Int,
+    val total: Int
+) {
+    val correct: Int get() = answers.count { it.correct }
+}
+
+// The ranked mode (퀴즈 게임). A round is saved only when its last question is answered, so a
+// round left early never changes progress.
+class RankedQuiz(
+    private val bank: QuestionBank,
+    private val progress: ProgressHolder,
+    private val today: () -> LocalDate = LocalDate::now,
+    private val random: Random = Random
+) {
+    var round by mutableStateOf<RankedRound?>(null)
+        private set
+
+    var result by mutableStateOf<RoundResult?>(null)
+        private set
+
+    fun start(license: License) {
+        val questions = bank.byLicense(license)
+        val picked = progress.progress.rankedPick(questions, QuizSession.DEFAULT_COUNT, random)
+        round = RankedRound(license, QuizSession(picked, picked.size, random))
+        result = null
+    }
+
+    fun choose(choice: Int) {
+        val round = checkNotNull(round) { "No round" }
+        round.choose(choice)
+        if (round.isFinished) record(round)
+    }
+
+    fun next() = checkNotNull(round) { "No round" }.next()
+
+    // Drops an unfinished round; after the last answer this opens the result.
+    fun leave() {
+        round = null
+    }
+
+    fun close() {
+        round = null
+        result = null
+    }
+
+    private fun record(round: RankedRound) {
+        val questions = bank.byLicense(round.license)
+        val before = progress.progress.solvedCount(questions)
+        progress.update { old ->
+            val new = old.recordRanked(round.results)
+            new.award(new.unawardedLicenses(bank), today())
+        }
+        val after = progress.progress.solvedCount(questions)
+        result = RoundResult(round.license, round.results, before, after, questions.size)
+    }
+}

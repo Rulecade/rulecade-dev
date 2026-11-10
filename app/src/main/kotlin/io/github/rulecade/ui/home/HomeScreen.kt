@@ -24,20 +24,39 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.rulecade.Destination
 import io.github.rulecade.R
+import io.github.rulecade.progress.Progress
 import io.github.rulecade.quiz.License
+import io.github.rulecade.quiz.QuestionBank
 import io.github.rulecade.ui.component.PixelWordmark
 import io.github.rulecade.ui.component.RcButton
 import io.github.rulecade.ui.component.RcButtonStyle
+import io.github.rulecade.ui.component.RcProgressBar
 import io.github.rulecade.ui.theme.Radius
 import io.github.rulecade.ui.theme.RulecadeTheme
 import io.github.rulecade.ui.theme.Sizes
 import io.github.rulecade.ui.theme.Spacing
 
-data class CourseSummary(val license: License, val total: Int, val solved: Int = 0)
+data class CourseSummary(
+    val license: License,
+    val total: Int,
+    val solved: Int = 0,
+    val licensed: Boolean = false
+) {
+    val share: Float get() = if (total == 0) 0f else solved.toFloat() / total
+}
+
+fun courseSummaries(bank: QuestionBank, progress: Progress) = License.entries.map { license ->
+    val questions = bank.byLicense(license)
+    CourseSummary(
+        license,
+        questions.size,
+        progress.solvedCount(questions),
+        license in progress.licenses
+    )
+}
 
 private val COMPACT_WIDTH = 1200.dp
 private val CHIP_HEIGHT = 56.dp
-private val BAR_HEIGHT = 12.dp
 private const val START_CARD_WEIGHT = 1.25f
 
 val License.label: Int
@@ -130,7 +149,7 @@ private fun StartCard(onOpen: (Destination) -> Unit, modifier: Modifier, expande
         if (expanded) Spacer(Modifier.weight(1f))
         RcButton(
             text = stringResource(R.string.home_start_button),
-            onClick = { onOpen(Destination.Quiz) },
+            onClick = { onOpen(Destination.Practice) },
             modifier = Modifier.fillMaxWidth(),
             style = RcButtonStyle.Accent,
             large = true
@@ -175,22 +194,7 @@ private fun CourseRow(course: CourseSummary) {
                 color = colors.textTertiary
             )
         }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(BAR_HEIGHT)
-                .background(colors.surfaceAccent, CircleShape)
-        ) {
-            val share = if (course.total == 0) 0f else course.solved.toFloat() / course.total
-            if (share > 0f) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(share)
-                        .fillMaxHeight()
-                        .background(colors.accent, CircleShape)
-                )
-            }
-        }
+        RcProgressBar(course.share, Modifier.fillMaxWidth())
     }
 }
 

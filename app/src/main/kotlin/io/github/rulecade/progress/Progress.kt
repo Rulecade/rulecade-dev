@@ -5,6 +5,7 @@ import io.github.rulecade.quiz.License
 import io.github.rulecade.quiz.Question
 import io.github.rulecade.quiz.QuestionBank
 import java.time.LocalDate
+import kotlin.random.Random
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -27,6 +28,12 @@ data class Progress(
     fun isSolved(id: String) = (stats[id]?.rankedRight ?: 0) > 0
 
     fun solvedCount(questions: List<Question>) = questions.count { isSolved(it.id) }
+
+    // Unsolved questions come first so the cumulative license stays reachable.
+    fun rankedPick(questions: List<Question>, count: Int, random: Random = Random): List<Question> {
+        val (unsolved, solved) = questions.shuffled(random).partition { !isSolved(it.id) }
+        return (unsolved + solved).take(count)
+    }
 
     // A whole ranked round is recorded at once; a round left early is never recorded.
     fun recordRanked(answers: List<Answer>) =
