@@ -1,0 +1,81 @@
+package io.github.rulecade.progress
+
+import io.github.rulecade.quiz.Answer
+import io.github.rulecade.quiz.License
+import io.github.rulecade.quiz.Question
+import io.github.rulecade.quiz.QuestionBank
+import java.time.LocalDate
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class QuestionStats(
+    val rankedRight: Int = 0,
+    val rankedWrong: Int = 0,
+    val practiceRight: Int = 0,
+    val practiceWrong: Int = 0
+)
+
+// One player's progress. Only ranked answers count toward licenses; sign grades are derived
+// from `stats` by the catalog, so the raw counts are kept rather than grades.
+@Serializable
+data class Progress(
+    val stats: Map<String, QuestionStats> = emptyMap(),
+    val notebook: List<String> = emptyList(),
+    val discoveredSigns: Set<String> = emptySet(),
+    val licenses: Map<License, String> = emptyMap()
+) {
+    fun isSolved(id: String) = (stats[id]?.rankedRight ?: 0) > 0
+
+    fun solvedCount(questions: List<Question>) = questions.count { isSolved(it.id) }
+
+    // A whole ranked round is recorded at once; a round left early is never recorded.
+    fun recordRanked(answers: List<Answer>) =
+        answers.fold(this) { progress, answer -> progress.record(answer, ranked = true) }
+
+    fun recordPractice(answer: Answer) = record(answer, ranked = false)
+
+    fun discover(sign: String) = copy(discoveredSigns = discoveredSigns + sign)
+
+    fun unawardedLicenses(bank: QuestionBank) = License.entries.filter { license ->
+        val questions = bank.byLicense(license)
+        license !in licenses && questions.isNotEmpty() && questions.all { isSolved(it.id) }
+    }
+
+    // Awards stay when questions are added to a course later.
+    fun award(earned: Collection<License>, date: LocalDate) =
+        copy(licenses = licenses + earned.associateWith { date.toString() })
+
+    private fun record(answer: Answer, ranked: Boolean): Progress {
+        val id = answer.item.question.id
+        val old = stats[id] ?: QuestionStats()
+        val new = when {
+            ranked && answer.correct -> old.copy(rankedRight = old.rankedRight + 1)
+            ranked -> old.copy(rankedWrong = old.rankedWrong + 1)
+            answer.correct -> old.copy(practiceRight = old.practiceRight + 1)
+            else -> old.copy(practiceWrong = old.practiceWrong + 1)
+        }
+        val notebook = when {
+            !answer.correct -> listOf(id) + (notebook - id)
+            !ranked -> notebook - id
+            else -> notebook
+        }
+        return copy(stats = stats + (id to new), notebook = notebook)
+    }
+}
+
+// Everything saved on the device. Each profile keeps its own progress.
+@Serializable
+data class SaveData(
+    val version: Int = VERSION,
+    val activeProfile: String = DEFAULT_PROFILE,
+    val profiles: Map<String, Progress> = emptyMap()
+) {
+    val progress: Progress get() = profiles[activeProfile] ?: Progress()
+
+    fun withProgress(progress: Progress) = copy(profiles = profiles + (activeProfile to progress))
+
+    companion object {
+        const val VERSION = 1
+        const val DEFAULT_PROFILE = "default"
+    }
+}
