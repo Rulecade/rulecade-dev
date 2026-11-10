@@ -1,0 +1,122 @@
+package io.github.rulecade.progress
+
+import io.github.rulecade.quiz.Answer
+import io.github.rulecade.quiz.Difficulty
+import io.github.rulecade.quiz.License
+import io.github.rulecade.quiz.Question
+import io.github.rulecade.quiz.QuestionBank
+import io.github.rulecade.quiz.QuizSession
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ProgressTest {
+
+    private fun question(id: String, license: License = License.Highway) = Question(
+        id = id,
+        license = license,
+        prompt = "Q $id",
+        choices = listOf("a", "b", "c", "d"),
+        answer = 0,
+        explanation = "why",
+        difficulty = Difficulty.Normal,
+        checked = "2026-11-10",
+        basis = "law"
+    )
+
+    private fun answer(question: Question, correct: Boolean): Answer {
+        val session = QuizSession(listOf(question), count = 1)
+        val item = session.current!!
+        return session.answer(if (correct) item.answer else (item.answer + 1) % 4)
+    }
+
+    private val h1 = question("h1")
+    private val h2 = question("h2")
+    private val h3 = question("h3")
+    private val c1 = question("c1", License.City)
+    private val bank = QuestionBank(1, "2026-11-10", listOf(h1, h2, h3, c1))
+    private val highway = bank.byLicense(License.Highway)
+    private val today = LocalDate.of(2026, 11, 10)
+
+    @Test
+    fun rightRankedAnswersSolveQuestions() {
+        val progress = Progress().recordRanked(listOf(answer(h1, true), answer(h2, false)))
+
+        assertEquals(1, progress.solvedCount(highway))
+        assertEquals(QuestionStats(rankedRight = 1), progress.stats["h1"])
+        assertEquals(QuestionStats(rankedWrong = 1), progress.stats["h2"])
+    }
+
+    @Test
+    fun practiceNeverCountsTowardLicenses() {
+        val progress = highway.fold(Progress()) { p, q -> p.recordPractice(answer(q, true)) }
+
+        assertEquals(0, progress.solvedCount(highway))
+        assertTrue(progress.unawardedLicenses(bank).isEmpty())
+        assertEquals(QuestionStats(practiceRight = 1), progress.stats["h1"])
+    }
+
+    @Test
+    fun wrongAnswersEnterTheNotebookNewestFirst() {
+        val progress = Progress()
+            .recordRanked(listOf(answer(h1, false)))
+            .recordPractice(answer(c1, false))
+            .recordRanked(listOf(answer(h1, false)))
+
+        assertEquals(listOf("h1", "c1"), progress.notebook)
+    }
+
+    @Test
+    fun onlyARightPracticeAnswerLeavesTheNotebook() {
+        val afterRanked = Progress()
+            .recordPractice(answer(h1, false))
+            .recordRanked(listOf(answer(h1, true)))
+        assertEquals(listOf("h1"), afterRanked.notebook)
+
+        assertTrue(afterRanked.recordPractice(answer(h1, true)).notebook.isEmpty())
+    }
+
+    @Test
+    fun licenseIsEarnedWhenEveryQuestionOfTheCourseIsSolved() {
+        val almost = Progress().recordRanked(listOf(answer(h1, true), answer(h2, true)))
+        assertTrue(almost.unawardedLicenses(bank).isEmpty())
+
+        val done = almost.recordRanked(listOf(answer(h3, true)))
+        assertEquals(listOf(License.Highway), done.unawardedLicenses(bank))
+
+        val awarded = done.award(done.unawardedLicenses(bank), today)
+        assertEquals(mapOf(License.Highway to "2026-11-10"), awarded.licenses)
+        assertTrue(awarded.unawardedLicenses(bank).isEmpty())
+    }
+
+    @Test
+    fun awardedLicenseStaysWhenQuestionsAreAdded() {
+        val awarded = Progress()
+            .recordRanked(highway.map { answer(it, true) })
+            .let { it.award(it.unawardedLicenses(bank), today) }
+        val grown = bank.copy(questions = bank.questions + question("h4"))
+
+        assertEquals(3, awarded.solvedCount(grown.byLicense(License.Highway)))
+        assertTrue(License.Highway in awarded.licenses)
+        assertTrue(awarded.unawardedLicenses(grown).isEmpty())
+    }
+
+    @Test
+    fun removedQuestionsAreNotCounted() {
+        val progress = Progress().recordRanked(listOf(answer(question("gone"), true)))
+
+        assertEquals(0, progress.solvedCount(highway))
+        assertFalse(progress.isSolved("h1"))
+    }
+
+    @Test
+    fun profilesKeepSeparateProgress() {
+        val progress = Progress().discover("school-zone")
+        val data = SaveData().withProgress(progress)
+
+        assertEquals(progress, data.progress)
+        assertEquals(Progress(), data.copy(activeProfile = "guest").progress)
+    }
+}
