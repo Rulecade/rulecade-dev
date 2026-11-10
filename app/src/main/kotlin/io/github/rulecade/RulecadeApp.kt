@@ -15,9 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import io.github.rulecade.quiz.License
 import io.github.rulecade.ui.ComingSoonScreen
 import io.github.rulecade.ui.home.HomeScreen
 import io.github.rulecade.ui.home.courseSummaries
+import io.github.rulecade.ui.license.LicenseCardScreen
+import io.github.rulecade.ui.license.earnedText
 import io.github.rulecade.ui.opening.OpeningOverlay
 import io.github.rulecade.ui.opening.OpeningState
 import io.github.rulecade.ui.quiz.RankedQuizScreen
@@ -33,6 +36,7 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
     BackHandler(enabled = destination != Destination.Home, onBack = goHome)
     LaunchedEffect(opening) { opening.play() }
     val courses = courseSummaries(model.bank, model.progress.progress)
+    var openLicense by rememberSaveable { mutableStateOf<License?>(null) }
 
     Box(Modifier.fillMaxSize().background(RulecadeTheme.colors.backgroundPrimary)) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = opening.homeAlpha }) {
@@ -40,6 +44,7 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                 Destination.Home -> HomeScreen(
                     courses = courses,
                     onOpen = { destination = it },
+                    onOpenLicense = { openLicense = it },
                     wordmarkModifier = Modifier.onGloballyPositioned {
                         opening.target = it.positionInRoot()
                     }
@@ -49,6 +54,16 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                 Destination.Library -> ComingSoonScreen(R.string.law_library, goHome)
                 Destination.Catalog -> ComingSoonScreen(R.string.sign_catalog, goHome)
             }
+        }
+        val shown = openLicense
+        val earned = shown?.let { model.progress.progress.licenses[it] }
+        if (shown != null && earned != null) {
+            LicenseCardScreen(
+                license = shown,
+                earned = earnedText(earned),
+                solvedTotal = model.bank.byLicense(shown).size,
+                onClose = { openLicense = null }
+            )
         }
         if (opening.isRunning) OpeningOverlay(opening)
     }

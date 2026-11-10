@@ -74,7 +74,20 @@ class RankedQuiz(
     var result by mutableStateOf<RoundResult?>(null)
         private set
 
+    // A license earned by the last round, until its award screen is dismissed.
+    var award by mutableStateOf<License?>(null)
+        private set
+
+    fun earnedDate(license: License): String? = progress.progress.licenses[license]
+
+    fun accuracy(license: License) = progress.progress.rankedAccuracy(bank.byLicense(license))
+
+    fun dismissAward() {
+        award = null
+    }
+
     fun start(license: License) {
+        award = null
         val questions = bank.byLicense(license)
         val picked = progress.progress.rankedPick(questions, QuizSession.DEFAULT_COUNT, random)
         round = RankedRound(license, QuizSession(picked, picked.size, random))
@@ -97,16 +110,19 @@ class RankedQuiz(
     fun close() {
         round = null
         result = null
+        award = null
     }
 
     private fun record(round: RankedRound) {
         val questions = bank.byLicense(round.license)
         val before = progress.progress.solvedCount(questions)
+        val held = progress.progress.licenses.keys
         progress.update { old ->
             val new = old.recordRanked(round.results)
             new.award(new.unawardedLicenses(bank), today())
         }
         val after = progress.progress.solvedCount(questions)
         result = RoundResult(round.license, round.results, before, after, questions.size)
+        award = (progress.progress.licenses.keys - held).firstOrNull()
     }
 }

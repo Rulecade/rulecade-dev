@@ -124,6 +124,26 @@ class RankedQuizTest {
 
         assertEquals(mapOf(License.Highway to "2026-11-10"), holder.progress.licenses)
         assertEquals(5, quiz.result!!.solvedAfter)
+        assertEquals(License.Highway, quiz.award)
+        assertEquals(100, quiz.accuracy(License.Highway))
+
+        quiz.leave()
+        quiz.dismissAward()
+        assertNull(quiz.award)
+        assertNotNull(quiz.result)
+    }
+
+    @Test
+    fun anEarnedLicenseIsAwardedOnlyOnce() {
+        val (quiz, _) = quiz(highway = 5)
+        quiz.start(License.Highway)
+        repeat(5) { quiz.answer(right = true) }
+        quiz.leave()
+
+        quiz.start(License.Highway)
+        repeat(5) { quiz.answer(right = true) }
+
+        assertNull(quiz.award)
     }
 
     @Test

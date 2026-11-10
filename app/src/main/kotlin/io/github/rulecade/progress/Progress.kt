@@ -5,6 +5,7 @@ import io.github.rulecade.quiz.License
 import io.github.rulecade.quiz.Question
 import io.github.rulecade.quiz.QuestionBank
 import java.time.LocalDate
+import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlinx.serialization.Serializable
 
@@ -28,6 +29,14 @@ data class Progress(
     fun isSolved(id: String) = (stats[id]?.rankedRight ?: 0) > 0
 
     fun solvedCount(questions: List<Question>) = questions.count { isSolved(it.id) }
+
+    // Share of ranked answers that were right, in percent; null before any ranked answer.
+    fun rankedAccuracy(questions: List<Question>): Int? {
+        val counts = questions.mapNotNull { stats[it.id] }
+        val right = counts.sumOf { it.rankedRight }
+        val all = right + counts.sumOf { it.rankedWrong }
+        return if (all == 0) null else (right * 100f / all).roundToInt()
+    }
 
     // Unsolved questions come first so the cumulative license stays reachable.
     fun rankedPick(questions: List<Question>, count: Int, random: Random = Random): List<Question> {
