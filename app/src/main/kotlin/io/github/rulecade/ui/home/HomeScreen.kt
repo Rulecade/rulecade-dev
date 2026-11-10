@@ -1,6 +1,7 @@
 package io.github.rulecade.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -8,18 +9,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.rulecade.Destination
@@ -71,6 +77,7 @@ val License.label: Int
 fun HomeScreen(
     courses: List<CourseSummary>,
     onOpen: (Destination) -> Unit,
+    onOpenLicense: (License) -> Unit,
     modifier: Modifier = Modifier,
     wordmarkModifier: Modifier = Modifier
 ) {
@@ -96,7 +103,7 @@ fun HomeScreen(
             }
             if (compact) {
                 StartCard(onOpen, Modifier.fillMaxWidth(), expanded = false)
-                LicenseCard(courses, Modifier.fillMaxWidth(), expanded = false)
+                LicenseCard(courses, onOpenLicense, Modifier.fillMaxWidth(), expanded = false)
                 Spacer(Modifier.weight(1f))
             } else {
                 Row(
@@ -104,7 +111,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.extraLarge)
                 ) {
                     StartCard(onOpen, Modifier.weight(START_CARD_WEIGHT).fillMaxHeight())
-                    LicenseCard(courses, Modifier.weight(1f).fillMaxHeight())
+                    LicenseCard(courses, onOpenLicense, Modifier.weight(1f).fillMaxHeight())
                 }
             }
             MenuButtons(onOpen, compact)
@@ -160,6 +167,7 @@ private fun StartCard(onOpen: (Destination) -> Unit, modifier: Modifier, expande
 @Composable
 private fun LicenseCard(
     courses: List<CourseSummary>,
+    onOpenLicense: (License) -> Unit,
     modifier: Modifier,
     expanded: Boolean = true
 ) {
@@ -176,23 +184,51 @@ private fun LicenseCard(
                 )
             }
         ) {
-            courses.forEach { CourseRow(it) }
+            courses.forEach { CourseRow(it, onOpenLicense) }
         }
     }
 }
 
 @Composable
-private fun CourseRow(course: CourseSummary) {
+private fun CourseRow(course: CourseSummary, onOpenLicense: (License) -> Unit) {
     val colors = RulecadeTheme.colors
     val type = RulecadeTheme.typography
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    // An earned course opens its license card again.
+    val open = if (course.licensed) {
+        Modifier
+            .defaultMinSize(minHeight = Sizes.touchMinimum)
+            .clickable(role = Role.Button) { onOpenLicense(course.license) }
+    } else {
+        Modifier
+    }
+    Column(open, verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(stringResource(course.license.label), style = type.bodyLarge)
-            Text(
-                stringResource(R.string.home_progress, course.solved, course.total),
-                style = type.bodyLarge,
-                color = colors.textTertiary
-            )
+            if (course.licensed) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.home_licensed),
+                        style = type.label,
+                        color = colors.accent
+                    )
+                    Icon(
+                        painterResource(R.drawable.ic_chevron),
+                        contentDescription = null,
+                        modifier = Modifier.size(Spacing.large),
+                        tint = colors.accent
+                    )
+                }
+            } else {
+                Text(
+                    stringResource(R.string.home_progress, course.solved, course.total),
+                    style = type.bodyLarge,
+                    color = colors.textTertiary
+                )
+            }
         }
         RcProgressBar(course.share, Modifier.fillMaxWidth())
     }

@@ -44,4 +44,19 @@
     <string name="quiz_right_answer">정답: %1$s</string>
     <string name="quiz_home">홈으로</string>
     <string name="quiz_one_more">한 판 더</string>
+    <string name="home_licensed">취득</string>
+    <string name="sign_crosswalk_text">횡단보도</string>
+    <string name="license_kind">LICENSE</string>
+    <string name="license_word">라이선스</string>
+    <string name="license_date_pattern">yyyy. M. d.</string>
+    <string name="license_award_chip">새 라이선스</string>
+    <string name="license_award_title">라이선스를 땄어요</string>
+    <string name="license_award_body">실전에서 %1$s %2$d문제를 모두 맞혔어요.</string>
+    <string name="license_stat_questions">문제</string>
+    <string name="license_stat_accuracy">정답률</string>
+    <string name="license_stat_percent">%1$d%%</string>
+    <string name="license_next">다음 라이선스</string>
+    <string name="license_card_title">라이선스 카드</string>
+    <string name="license_card_body">%1$s 실전에서 %2$d문제를 모두 맞혀 받았어요.</string>
+    <string name="license_close">닫기</string>
 </resources>

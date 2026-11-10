@@ -53,6 +53,9 @@ import io.github.rulecade.ui.component.RcButtonStyle
 import io.github.rulecade.ui.component.RcProgressBar
 import io.github.rulecade.ui.home.CourseSummary
 import io.github.rulecade.ui.home.label
+import io.github.rulecade.ui.license.AwardStats
+import io.github.rulecade.ui.license.LicenseAwardScreen
+import io.github.rulecade.ui.license.earnedText
 import io.github.rulecade.ui.theme.Radius
 import io.github.rulecade.ui.theme.RulecadeTheme
 import io.github.rulecade.ui.theme.Sizes
@@ -79,8 +82,27 @@ private const val DETAILS_WEIGHT = 1.25f
 fun RankedQuizScreen(quiz: RankedQuiz, courses: List<CourseSummary>, onHome: () -> Unit) {
     val round = quiz.round
     val result = quiz.result
+    val award = quiz.award
+    val earned = award?.let { quiz.earnedDate(it) }
     when {
         round != null -> RoundScreen(round, quiz::choose, quiz::next, quiz::leave)
+        award != null && result != null && earned != null -> LicenseAwardScreen(
+            license = award,
+            earned = earnedText(earned),
+            stats = AwardStats(
+                solved = result.solvedAfter,
+                total = result.total,
+                accuracy = quiz.accuracy(award),
+                next = courses.filter {
+                    !it.licensed && it.license != award
+                }.maxByOrNull { it.share }
+            ),
+            onResult = quiz::dismissAward,
+            onHome = {
+                quiz.close()
+                onHome()
+            }
+        )
         result != null -> ResultScreen(
             result = result,
             onHome = {
