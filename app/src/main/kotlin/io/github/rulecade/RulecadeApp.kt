@@ -16,21 +16,23 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import io.github.rulecade.ui.ComingSoonScreen
-import io.github.rulecade.ui.home.CourseSummary
 import io.github.rulecade.ui.home.HomeScreen
+import io.github.rulecade.ui.home.courseSummaries
 import io.github.rulecade.ui.opening.OpeningOverlay
 import io.github.rulecade.ui.opening.OpeningState
+import io.github.rulecade.ui.quiz.RankedQuizScreen
 import io.github.rulecade.ui.theme.RulecadeTheme
 
-enum class Destination { Home, Quiz, Library, Catalog }
+enum class Destination { Home, Practice, Quiz, Library, Catalog }
 
 @Composable
-fun RulecadeApp(courses: List<CourseSummary>, playOpening: Boolean) {
+fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
     val opening = remember { OpeningState(playOpening) }
     var destination by rememberSaveable { mutableStateOf(Destination.Home) }
     val goHome = { destination = Destination.Home }
     BackHandler(enabled = destination != Destination.Home, onBack = goHome)
     LaunchedEffect(opening) { opening.play() }
+    val courses = courseSummaries(model.bank, model.progress.progress)
 
     Box(Modifier.fillMaxSize().background(RulecadeTheme.colors.backgroundPrimary)) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = opening.homeAlpha }) {
@@ -42,7 +44,8 @@ fun RulecadeApp(courses: List<CourseSummary>, playOpening: Boolean) {
                         opening.target = it.positionInRoot()
                     }
                 )
-                Destination.Quiz -> ComingSoonScreen(R.string.quiz_game, goHome)
+                Destination.Practice -> ComingSoonScreen(R.string.practice, goHome)
+                Destination.Quiz -> RankedQuizScreen(model.rankedQuiz, courses, goHome)
                 Destination.Library -> ComingSoonScreen(R.string.law_library, goHome)
                 Destination.Catalog -> ComingSoonScreen(R.string.sign_catalog, goHome)
             }

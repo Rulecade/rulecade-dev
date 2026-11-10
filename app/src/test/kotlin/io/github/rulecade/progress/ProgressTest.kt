@@ -50,6 +50,14 @@ class ProgressTest {
     }
 
     @Test
+    fun rankedPickPutsUnsolvedQuestionsFirst() {
+        val progress = Progress().recordRanked(listOf(answer(h1, true)))
+
+        assertEquals(setOf("h2", "h3"), progress.rankedPick(highway, 2).map { it.id }.toSet())
+        assertEquals("h1", progress.rankedPick(highway, 3).last().id)
+    }
+
+    @Test
     fun practiceNeverCountsTowardLicenses() {
         val progress = highway.fold(Progress()) { p, q -> p.recordPractice(answer(q, true)) }
 
