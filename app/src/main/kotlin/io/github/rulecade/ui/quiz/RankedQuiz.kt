@@ -94,13 +94,16 @@ class RankedQuiz(
         result = null
     }
 
+    // Taps can arrive after the screen has moved on (a quick double tap); those are ignored.
     fun choose(choice: Int) {
-        val round = checkNotNull(round) { "No round" }
+        val round = round?.takeIf { it.answer == null } ?: return
         round.choose(choice)
         if (round.isFinished) record(round)
     }
 
-    fun next() = checkNotNull(round) { "No round" }.next()
+    fun next() {
+        round?.takeIf { it.answer != null && !it.isFinished }?.next()
+    }
 
     // Drops an unfinished round; after the last answer this opens the result.
     fun leave() {
