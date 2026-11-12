@@ -25,8 +25,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.rulecade.R
@@ -35,6 +39,7 @@ import io.github.rulecade.ui.component.PixelWordmark
 import io.github.rulecade.ui.home.label
 import io.github.rulecade.ui.theme.RulecadeTheme
 import io.github.rulecade.ui.theme.StaticColors
+import kotlin.math.roundToInt
 
 val CARD_WIDTH = 820.dp
 val CARD_HEIGHT = 540.dp
@@ -45,6 +50,21 @@ private val SHIELD_HEIGHT = 194.dp
 private val ROAD_CELL = 12.dp
 private const val ROAD_ROWS = 5
 private const val MUTED = 0.64f
+
+// Shrinks the card to [width], keeping its proportions; it never grows past its own size.
+fun Modifier.fitCardWidth(width: Dp): Modifier = layout { measurable, _ ->
+    val fullWidth = CARD_WIDTH.roundToPx()
+    val fullHeight = CARD_HEIGHT.roundToPx()
+    val scale = (width.toPx() / fullWidth).coerceIn(0f, 1f)
+    val placeable = measurable.measure(Constraints.fixed(fullWidth, fullHeight))
+    layout((fullWidth * scale).roundToInt(), (fullHeight * scale).roundToInt()) {
+        placeable.placeWithLayer(0, 0) {
+            scaleX = scale
+            scaleY = scale
+            transformOrigin = TransformOrigin(0f, 0f)
+        }
+    }
+}
 
 // The share image. It looks the same in day and night and never animates by itself.
 @Composable

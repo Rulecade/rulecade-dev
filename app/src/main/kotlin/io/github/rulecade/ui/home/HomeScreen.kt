@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +35,7 @@ import io.github.rulecade.R
 import io.github.rulecade.progress.Progress
 import io.github.rulecade.quiz.License
 import io.github.rulecade.quiz.QuestionBank
+import io.github.rulecade.ui.component.COMPACT_WIDTH
 import io.github.rulecade.ui.component.PixelWordmark
 import io.github.rulecade.ui.component.RcButton
 import io.github.rulecade.ui.component.RcButtonStyle
@@ -61,7 +64,6 @@ fun courseSummaries(bank: QuestionBank, progress: Progress) = License.entries.ma
     )
 }
 
-private val COMPACT_WIDTH = 1200.dp
 private val CHIP_HEIGHT = 56.dp
 private const val START_CARD_WEIGHT = 1.25f
 
@@ -91,10 +93,12 @@ fun HomeScreen(
                 vertical = Spacing.screenVertical
             )
         }
+        // In a split window everything fits as is; the scroll only guards against overflow.
+        val scroll = if (compact) Modifier.verticalScroll(rememberScrollState()) else Modifier
         Column(
-            padding.fillMaxSize(),
+            padding.fillMaxSize().then(scroll),
             verticalArrangement = Arrangement.spacedBy(
-                if (compact) Spacing.large else Spacing.extraLarge
+                if (compact) Spacing.small else Spacing.extraLarge
             )
         ) {
             // Same height as a button so the wordmark stays put when top bar actions arrive.
@@ -104,7 +108,6 @@ fun HomeScreen(
             if (compact) {
                 StartCard(onOpen, Modifier.fillMaxWidth(), expanded = false)
                 LicenseCard(courses, onOpenLicense, Modifier.fillMaxWidth(), expanded = false)
-                Spacer(Modifier.weight(1f))
             } else {
                 Row(
                     Modifier.weight(1f),
@@ -133,7 +136,7 @@ private fun Card(modifier: Modifier, spacing: Dp, content: @Composable ColumnSco
 private fun StartCard(onOpen: (Destination) -> Unit, modifier: Modifier, expanded: Boolean = true) {
     val colors = RulecadeTheme.colors
     val type = RulecadeTheme.typography
-    Card(modifier, Spacing.large) {
+    Card(modifier, if (expanded) Spacing.large else Spacing.medium) {
         Box(
             Modifier
                 .height(CHIP_HEIGHT)
@@ -179,9 +182,7 @@ private fun LicenseCard(
             verticalArrangement = if (expanded) {
                 Arrangement.SpaceAround
             } else {
-                Arrangement.spacedBy(
-                    Spacing.large
-                )
+                Arrangement.spacedBy(Spacing.small)
             }
         ) {
             courses.forEach { CourseRow(it, onOpenLicense) }
@@ -257,7 +258,7 @@ private fun MenuButtons(onOpen: (Destination) -> Unit, compact: Boolean) {
                 text = stringResource(label),
                 onClick = { onOpen(destination) },
                 modifier = Modifier.weight(1f),
-                large = true,
+                large = !compact,
                 icon = icon,
                 stacked = compact
             )
