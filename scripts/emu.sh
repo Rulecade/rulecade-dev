@@ -86,6 +86,20 @@ case "${1:-}" in
     done
     echo "Animation scale: $scale"
     ;;
+  drive|park)
+    # Moves the emulator's GPS north at a speed (km/h, default 40) for a while (seconds, default
+    # 60), one fix a second; the app locks from 10 km/h. park sends a few still fixes.
+    if [ "$1" = drive ]; then kmh="${2:-40}"; seconds="${3:-60}"; else kmh=0; seconds=5; fi
+    knots=$(awk "BEGIN { print $kmh / 1.852 }")
+    step=$(awk "BEGIN { print $kmh / 3.6 / 111320 }")
+    lat=37.44
+    for _ in $(seq 1 "$seconds"); do
+      "$ADB" emu geo fix 127.13 "$lat" 50 8 "$knots" >/dev/null
+      lat=$(awk "BEGIN { print $lat + $step }")
+      sleep 1
+    done
+    echo "GPS at $kmh km/h for $seconds s"
+    ;;
   shot)
     # PR screenshot: the app window only, without the Pleos system UI.
     out="${2:-shot.png}"
@@ -101,6 +115,6 @@ case "${1:-}" in
     echo "Saved $out"
     ;;
   *)
-    echo "usage: $0 {start|wait|stop|status|console|launch|run|theme|anim|shot}"; exit 1
+    echo "usage: $0 {start|wait|stop|status|console|launch|run|theme|anim|drive|park|shot}"; exit 1
     ;;
 esac
