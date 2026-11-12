@@ -37,33 +37,35 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
     LaunchedEffect(opening) { opening.play() }
     val courses = courseSummaries(model.bank, model.progress.progress)
     var openLicense by rememberSaveable { mutableStateOf<License?>(null) }
+    val shown = openLicense
+    val earned = shown?.let { model.progress.progress.licenses[it] }
 
     Box(Modifier.fillMaxSize().background(RulecadeTheme.colors.backgroundPrimary)) {
         Box(Modifier.fillMaxSize().graphicsLayer { alpha = opening.homeAlpha }) {
-            when (destination) {
-                Destination.Home -> HomeScreen(
-                    courses = courses,
-                    onOpen = { destination = it },
-                    onOpenLicense = { openLicense = it },
-                    wordmarkModifier = Modifier.onGloballyPositioned {
-                        opening.target = it.positionInRoot()
-                    }
+            // The card view replaces the screen, so nothing behind it can be tapped or read.
+            if (shown != null && earned != null) {
+                LicenseCardScreen(
+                    license = shown,
+                    earned = earnedText(earned),
+                    solvedTotal = model.bank.byLicense(shown).size,
+                    onClose = { openLicense = null }
                 )
-                Destination.Practice -> ComingSoonScreen(R.string.practice, goHome)
-                Destination.Quiz -> RankedQuizScreen(model.rankedQuiz, courses, goHome)
-                Destination.Library -> ComingSoonScreen(R.string.law_library, goHome)
-                Destination.Catalog -> ComingSoonScreen(R.string.sign_catalog, goHome)
+            } else {
+                when (destination) {
+                    Destination.Home -> HomeScreen(
+                        courses = courses,
+                        onOpen = { destination = it },
+                        onOpenLicense = { openLicense = it },
+                        wordmarkModifier = Modifier.onGloballyPositioned {
+                            opening.target = it.positionInRoot()
+                        }
+                    )
+                    Destination.Practice -> ComingSoonScreen(R.string.practice, goHome)
+                    Destination.Quiz -> RankedQuizScreen(model.rankedQuiz, courses, goHome)
+                    Destination.Library -> ComingSoonScreen(R.string.law_library, goHome)
+                    Destination.Catalog -> ComingSoonScreen(R.string.sign_catalog, goHome)
+                }
             }
-        }
-        val shown = openLicense
-        val earned = shown?.let { model.progress.progress.licenses[it] }
-        if (shown != null && earned != null) {
-            LicenseCardScreen(
-                license = shown,
-                earned = earnedText(earned),
-                solvedTotal = model.bank.byLicense(shown).size,
-                onClose = { openLicense = null }
-            )
         }
         if (opening.isRunning) OpeningOverlay(opening)
     }

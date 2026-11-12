@@ -147,6 +147,45 @@ class RankedQuizTest {
     }
 
     @Test
+    fun repeatedTapsAreIgnored() {
+        val (quiz, _) = quiz(highway = 7)
+        quiz.start(License.Highway)
+        val round = quiz.round!!
+        quiz.next()
+        assertEquals(0, round.index)
+
+        val item = round.item
+        quiz.choose(item.answer)
+        quiz.choose((item.answer + 1) % item.choices.size)
+        assertEquals(1, round.streak)
+        assertEquals(item.answer, round.answer!!.choice)
+
+        quiz.next()
+        quiz.next()
+        assertEquals(1, round.index)
+        assertNull(round.answer)
+
+        quiz.leave()
+        quiz.choose(0)
+        quiz.next()
+        assertNull(quiz.round)
+    }
+
+    @Test
+    fun aRepeatedLastTapSavesTheRoundOnce() {
+        val (quiz, holder) = quiz(highway = 7)
+        quiz.start(License.Highway)
+        repeat(4) { quiz.answer(right = true) }
+        val last = quiz.round!!.item
+        quiz.choose(last.answer)
+        quiz.choose(last.answer)
+
+        assertEquals(5, quiz.result!!.answers.size)
+        assertTrue(holder.progress.stats.values.all { it.rankedRight == 1 })
+        assertEquals(holder.data, store.load())
+    }
+
+    @Test
     fun aShortCourseGivesAShorterRound() {
         val (quiz, _) = quiz(highway = 3)
         quiz.start(License.Highway)
