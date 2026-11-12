@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.sp
 import io.github.rulecade.R
 
@@ -37,9 +38,17 @@ private val AstaSans = FontFamily(
     }
 )
 
+// Korean breaks between words (phrases), not in the middle of one.
+private val KoreanLineBreak = LineBreak(
+    strategy = LineBreak.Strategy.Simple,
+    strictness = LineBreak.Strictness.Normal,
+    wordBreak = LineBreak.WordBreak.Phrase
+)
+
 internal fun textStyle(size: Int, lineHeight: Int, weight: Int) = TextStyle(
     fontFamily = AstaSans,
     fontWeight = FontWeight(weight),
     fontSize = size.sp,
-    lineHeight = lineHeight.sp
+    lineHeight = lineHeight.sp,
+    lineBreak = KoreanLineBreak
 )
