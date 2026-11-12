@@ -101,8 +101,12 @@ fun HomeScreen(
                 if (compact) Spacing.small else Spacing.extraLarge
             )
         ) {
-            // Same height as a button so the wordmark stays put when top bar actions arrive.
-            Box(Modifier.height(Sizes.button), contentAlignment = Alignment.CenterStart) {
+            // Same height as a button so the wordmark stays put when top bar actions arrive; a
+            // split window is short on height, so there it is a touch target's height.
+            Box(
+                Modifier.height(if (compact) Sizes.touchMinimum else Sizes.button),
+                contentAlignment = Alignment.CenterStart
+            ) {
                 PixelWordmark(wordmarkModifier)
             }
             if (compact) {
