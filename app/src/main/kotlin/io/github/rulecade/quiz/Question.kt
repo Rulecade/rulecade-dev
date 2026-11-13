@@ -47,8 +47,48 @@ data class Question(
     val checked: String,
     val basis: String,
     val penalty: String? = null,
-    val sign: String? = null
+    val sign: String? = null,
+    // A drawn road for picture questions; the prompt still reads on its own without it.
+    val scene: Scene? = null
 )
+
+@Serializable
+enum class VehicleKind {
+    @SerialName("car")
+    Car,
+
+    @SerialName("truck")
+    Truck
+}
+
+// One vehicle on the road: its lane counted from the left (1 is next to the median) and how far
+// down the picture it sits (0 at the top, 1 at the bottom). Traffic moves up.
+@Serializable
+data class SceneVehicle(
+    val kind: VehicleKind,
+    val lane: Int,
+    val at: Float,
+    val subject: Boolean = false
+) {
+    // Length in road cells, and the first cell row on a road of [rows] rows.
+    val length: Int get() = if (kind == VehicleKind.Truck) TRUCK_LENGTH else CAR_LENGTH
+
+    fun row(rows: Int) = ((rows - length) * at).toInt().coerceIn(0, maxOf(0, rows - length))
+
+    companion object {
+        const val CAR_LENGTH = 6
+        const val TRUCK_LENGTH = 10
+    }
+}
+
+// A stretch of one-way highway seen from above.
+@Serializable
+data class Scene(val lanes: Int, val vehicles: List<SceneVehicle>) {
+    companion object {
+        // The road is drawn at least this many cells long.
+        const val MIN_ROWS = 20
+    }
+}
 
 @Serializable
 data class QuestionBank(val version: Int, val updated: String, val questions: List<Question>) {
