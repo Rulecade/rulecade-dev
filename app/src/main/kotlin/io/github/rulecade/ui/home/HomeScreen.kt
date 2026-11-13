@@ -1,5 +1,6 @@
 package io.github.rulecade.ui.home
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -25,11 +25,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import io.github.rulecade.Destination
 import io.github.rulecade.R
 import io.github.rulecade.progress.Progress
@@ -38,7 +40,6 @@ import io.github.rulecade.quiz.QuestionBank
 import io.github.rulecade.ui.component.COMPACT_WIDTH
 import io.github.rulecade.ui.component.PixelWordmark
 import io.github.rulecade.ui.component.RcButton
-import io.github.rulecade.ui.component.RcButtonStyle
 import io.github.rulecade.ui.component.RcProgressBar
 import io.github.rulecade.ui.theme.Radius
 import io.github.rulecade.ui.theme.RulecadeTheme
@@ -64,7 +65,6 @@ fun courseSummaries(bank: QuestionBank, progress: Progress) = License.entries.ma
     )
 }
 
-private val CHIP_HEIGHT = 56.dp
 private const val START_CARD_WEIGHT = 1.25f
 
 val License.label: Int
@@ -78,6 +78,11 @@ val License.label: Int
 @Composable
 fun HomeScreen(
     courses: List<CourseSummary>,
+    notebookCount: Int,
+    onPractice: () -> Unit,
+    onRanked: () -> Unit,
+    onNotebook: () -> Unit,
+    onCourses: () -> Unit,
     onOpen: (Destination) -> Unit,
     onOpenLicense: (License) -> Unit,
     modifier: Modifier = Modifier,
@@ -95,6 +100,14 @@ fun HomeScreen(
         }
         // In a split window everything fits as is; the scroll only guards against overflow.
         val scroll = if (compact) Modifier.verticalScroll(rememberScrollState()) else Modifier
+        val start = StartActions(
+            notebookCount,
+            courses.sumOf { it.total },
+            onPractice,
+            onRanked,
+            onNotebook,
+            onCourses
+        )
         Column(
             padding.fillMaxSize().then(scroll),
             verticalArrangement = Arrangement.spacedBy(
@@ -110,14 +123,14 @@ fun HomeScreen(
                 PixelWordmark(wordmarkModifier)
             }
             if (compact) {
-                StartCard(onOpen, Modifier.fillMaxWidth(), expanded = false)
+                StartCard(start, Modifier.fillMaxWidth(), compact = true)
                 LicenseCard(courses, onOpenLicense, Modifier.fillMaxWidth(), expanded = false)
             } else {
                 Row(
                     Modifier.weight(1f),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.extraLarge)
                 ) {
-                    StartCard(onOpen, Modifier.weight(START_CARD_WEIGHT).fillMaxHeight())
+                    StartCard(start, Modifier.weight(START_CARD_WEIGHT).fillMaxHeight())
                     LicenseCard(courses, onOpenLicense, Modifier.weight(1f).fillMaxHeight())
                 }
             }
@@ -125,6 +138,15 @@ fun HomeScreen(
         }
     }
 }
+
+private class StartActions(
+    val notebookCount: Int,
+    val questionCount: Int,
+    val onPractice: () -> Unit,
+    val onRanked: () -> Unit,
+    val onNotebook: () -> Unit,
+    val onCourses: () -> Unit
+)
 
 @Composable
 private fun Card(modifier: Modifier, spacing: Dp, content: @Composable ColumnScope.() -> Unit) =
@@ -136,39 +158,140 @@ private fun Card(modifier: Modifier, spacing: Dp, content: @Composable ColumnSco
         content = content
     )
 
+// Practice (연습) and ranked play (실전) side by side, told apart by icon and caption. A split
+// window drops the round length and puts the two links in one row.
 @Composable
-private fun StartCard(onOpen: (Destination) -> Unit, modifier: Modifier, expanded: Boolean = true) {
+private fun StartCard(actions: StartActions, modifier: Modifier, compact: Boolean = false) {
     val colors = RulecadeTheme.colors
     val type = RulecadeTheme.typography
-    Card(modifier, if (expanded) Spacing.large else Spacing.medium) {
-        Box(
-            Modifier
-                .height(CHIP_HEIGHT)
-                .background(colors.accentSoft, CircleShape)
-                .padding(horizontal = Spacing.medium),
-            contentAlignment = Alignment.Center
-        ) {
+    Card(modifier, if (compact) Spacing.medium else Spacing.large) {
+        Text(stringResource(R.string.home_start_title), style = type.headlineSmall)
+        if (!compact) {
             Text(
-                stringResource(R.string.home_start_chip),
-                style = type.label,
-                color = colors.accent
+                stringResource(R.string.home_start_body),
+                style = type.bodyLarge,
+                color = colors.textTertiary
             )
         }
-        Text(stringResource(R.string.home_start_title), style = type.headlineSmall)
-        Text(
-            stringResource(R.string.home_start_body),
-            style = type.bodyLarge,
-            color = colors.textTertiary
-        )
-        if (expanded) Spacer(Modifier.weight(1f))
-        RcButton(
-            text = stringResource(R.string.home_start_button),
-            onClick = { onOpen(Destination.Practice) },
-            modifier = Modifier.fillMaxWidth(),
-            style = RcButtonStyle.Accent,
-            large = true
+        val notebook = @Composable { linkModifier: Modifier ->
+            RowLink(
+                R.drawable.ic_quiz,
+                stringResource(R.string.home_notebook),
+                stringResource(R.string.home_count, actions.notebookCount),
+                actions.onNotebook,
+                linkModifier,
+                showIcon = !compact
+            )
+        }
+        val courses = @Composable { linkModifier: Modifier ->
+            RowLink(
+                R.drawable.ic_book,
+                stringResource(R.string.home_courses),
+                stringResource(R.string.home_count, actions.questionCount),
+                actions.onCourses,
+                linkModifier,
+                showIcon = !compact
+            )
+        }
+        if (compact) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                notebook(Modifier.weight(1f))
+                courses(Modifier.weight(1f))
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                notebook(Modifier.fillMaxWidth())
+                courses(Modifier.fillMaxWidth())
+            }
+            Spacer(Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.medium)) {
+            ModeButton(
+                R.drawable.ic_pencil,
+                colors.accent,
+                stringResource(R.string.practice),
+                stringResource(R.string.practice_sub),
+                actions.onPractice,
+                Modifier.weight(1f)
+            )
+            ModeButton(
+                R.drawable.ic_crown,
+                colors.gradeGold,
+                stringResource(R.string.ranked),
+                stringResource(R.string.ranked_sub),
+                actions.onRanked,
+                Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowLink(
+    @DrawableRes icon: Int,
+    label: String,
+    count: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    showIcon: Boolean
+) {
+    val colors = RulecadeTheme.colors
+    val type = RulecadeTheme.typography
+    Row(
+        modifier
+            .defaultMinSize(minHeight = Sizes.button)
+            .clip(RoundedCornerShape(Radius.button))
+            .background(colors.buttonBasicEnabled)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = Spacing.medium),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.small)
+    ) {
+        if (showIcon) {
+            Icon(
+                painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(Sizes.icon),
+                tint = colors.textPrimary
+            )
+        }
+        Text(label, style = type.bodyLarge.copy(fontWeight = FontWeight.Bold))
+        Spacer(Modifier.weight(1f))
+        Text(count, style = type.bodyLarge, color = colors.textTertiary)
+        Icon(
+            painterResource(R.drawable.ic_chevron),
+            contentDescription = null,
+            modifier = Modifier.size(Spacing.large),
+            tint = colors.textTertiary
         )
     }
+}
+
+// Both modes look alike (neutral with a green outline); the icon and caption tell them apart.
+@Composable
+private fun ModeButton(
+    @DrawableRes icon: Int,
+    iconTint: Color,
+    label: String,
+    caption: String,
+    onClick: () -> Unit,
+    modifier: Modifier
+) = Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    RcButton(
+        text = label,
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        large = true,
+        icon = icon,
+        iconTint = iconTint,
+        outline = RulecadeTheme.colors.accent
+    )
+    Text(
+        caption,
+        modifier = Modifier.padding(top = Spacing.extraSmall),
+        style = RulecadeTheme.typography.bodyMedium,
+        color = RulecadeTheme.colors.textTertiary
+    )
 }
 
 @Composable
@@ -180,7 +303,18 @@ private fun LicenseCard(
 ) {
     val type = RulecadeTheme.typography
     Card(modifier, Spacing.medium) {
-        Text(stringResource(R.string.home_licenses), style = type.titleSmall)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.small)
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_crown),
+                contentDescription = null,
+                modifier = Modifier.size(Sizes.icon),
+                tint = RulecadeTheme.colors.gradeGold
+            )
+            Text(stringResource(R.string.home_licenses), style = type.titleSmall)
+        }
         Column(
             if (expanded) Modifier.weight(1f) else Modifier,
             verticalArrangement = if (expanded) {
@@ -242,7 +376,6 @@ private fun CourseRow(course: CourseSummary, onOpenLicense: (License) -> Unit) {
 @Composable
 private fun MenuButtons(onOpen: (Destination) -> Unit, compact: Boolean) {
     val items = listOf(
-        Triple(Destination.Quiz, R.drawable.ic_quiz, R.string.quiz_game),
         Triple(
             Destination.Library,
             R.drawable.ic_book,

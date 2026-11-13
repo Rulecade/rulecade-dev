@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -23,9 +24,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import io.github.rulecade.ui.theme.Motion
 import io.github.rulecade.ui.theme.Radius
 import io.github.rulecade.ui.theme.RulecadeTheme
@@ -33,6 +36,8 @@ import io.github.rulecade.ui.theme.Sizes
 import io.github.rulecade.ui.theme.Spacing
 
 enum class RcButtonStyle { Basic, Filled, Accent }
+
+private val OUTLINE_WIDTH = 3.dp
 
 private const val DISABLED_ALPHA = 0.4f
 
@@ -47,7 +52,9 @@ fun RcButton(
     enabled: Boolean = true,
     @DrawableRes icon: Int? = null,
     iconOnly: Boolean = false,
-    stacked: Boolean = false
+    stacked: Boolean = false,
+    iconTint: Color? = null,
+    outline: Color? = null
 ) {
     val colors = RulecadeTheme.colors
     val interaction = remember { MutableInteractionSource() }
@@ -78,6 +85,17 @@ fun RcButton(
             )
             .clip(RoundedCornerShape(if (large) Radius.buttonLarge else Radius.button))
             .background(container)
+            .then(
+                if (outline != null) {
+                    Modifier.border(
+                        OUTLINE_WIDTH,
+                        outline,
+                        RoundedCornerShape(if (large) Radius.buttonLarge else Radius.button)
+                    )
+                } else {
+                    Modifier
+                }
+            )
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -95,7 +113,7 @@ fun RcButton(
                     painterResource(icon),
                     contentDescription = if (iconOnly) text else null,
                     modifier = Modifier.size(Sizes.icon),
-                    tint = content
+                    tint = iconTint ?: content
                 )
             }
             if (!iconOnly) {

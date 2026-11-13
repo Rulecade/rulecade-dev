@@ -7,14 +7,26 @@ import io.github.rulecade.quiz.QuestionBank
 import java.time.LocalDate
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+
+@Serializable
+enum class PlayMode {
+    @SerialName("ranked")
+    Ranked,
+
+    @SerialName("practice")
+    Practice
+}
 
 @Serializable
 data class QuestionStats(
     val rankedRight: Int = 0,
     val rankedWrong: Int = 0,
     val practiceRight: Int = 0,
-    val practiceWrong: Int = 0
+    val practiceWrong: Int = 0,
+    // Where the question was last answered wrong; unknown in saves from before it was kept.
+    val lastMissed: PlayMode? = null
 )
 
 // One player's progress. Only ranked answers count toward licenses; sign grades are derived
@@ -66,9 +78,9 @@ data class Progress(
         val old = stats[id] ?: QuestionStats()
         val new = when {
             ranked && answer.correct -> old.copy(rankedRight = old.rankedRight + 1)
-            ranked -> old.copy(rankedWrong = old.rankedWrong + 1)
+            ranked -> old.copy(rankedWrong = old.rankedWrong + 1, lastMissed = PlayMode.Ranked)
             answer.correct -> old.copy(practiceRight = old.practiceRight + 1)
-            else -> old.copy(practiceWrong = old.practiceWrong + 1)
+            else -> old.copy(practiceWrong = old.practiceWrong + 1, lastMissed = PlayMode.Practice)
         }
         val notebook = when {
             !answer.correct -> listOf(id) + (notebook - id)

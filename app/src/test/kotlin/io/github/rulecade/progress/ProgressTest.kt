@@ -46,7 +46,10 @@ class ProgressTest {
 
         assertEquals(1, progress.solvedCount(highway))
         assertEquals(QuestionStats(rankedRight = 1), progress.stats["h1"])
-        assertEquals(QuestionStats(rankedWrong = 1), progress.stats["h2"])
+        assertEquals(
+            QuestionStats(rankedWrong = 1, lastMissed = PlayMode.Ranked),
+            progress.stats["h2"]
+        )
     }
 
     @Test
@@ -74,6 +77,19 @@ class ProgressTest {
             .recordRanked(listOf(answer(h1, false)))
 
         assertEquals(listOf("h1", "c1"), progress.notebook)
+    }
+
+    @Test
+    fun theLastMissKeepsWhereItHappened() {
+        val progress = Progress()
+            .recordRanked(listOf(answer(h1, false)))
+            .recordPractice(answer(h1, false))
+            .recordPractice(answer(c1, false))
+            .recordRanked(listOf(answer(c1, false), answer(h2, true)))
+
+        assertEquals(PlayMode.Practice, progress.stats["h1"]?.lastMissed)
+        assertEquals(PlayMode.Ranked, progress.stats["c1"]?.lastMissed)
+        assertEquals(null, progress.stats["h2"]?.lastMissed)
     }
 
     @Test
