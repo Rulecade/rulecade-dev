@@ -17,9 +17,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import io.github.rulecade.catalog.SignCategory
+import io.github.rulecade.catalog.grade
+import io.github.rulecade.catalog.solvedCount
 import io.github.rulecade.library.LibraryTab
 import io.github.rulecade.quiz.License
-import io.github.rulecade.ui.ComingSoonScreen
+import io.github.rulecade.ui.catalog.CatalogScreen
+import io.github.rulecade.ui.catalog.SignScreen
 import io.github.rulecade.ui.home.HomeScreen
 import io.github.rulecade.ui.home.courseSummaries
 import io.github.rulecade.ui.library.LibraryScreen
@@ -60,6 +64,10 @@ fun RulecadeApp(
     var openTopic by rememberSaveable { mutableStateOf<String?>(null) }
     val topic = openTopic?.let { model.library.topic(it) }
     var libraryTab by rememberSaveable { mutableStateOf<LibraryTab?>(null) }
+    // A sign opens over the catalog; a library topic opened from it comes back to it.
+    var openSign by rememberSaveable { mutableStateOf<String?>(null) }
+    val sign = openSign?.let { model.catalog.sign(it) }
+    var catalogTab by rememberSaveable { mutableStateOf<SignCategory?>(null) }
     val libraryLink: (String) -> (() -> Unit)? = { id ->
         model.library.topicFor(id)?.let { t -> { openTopic = t.id } }
     }
@@ -111,6 +119,20 @@ fun RulecadeApp(
                         },
                         onBack = { openTopic = null }
                     )
+                } else if (sign != null) {
+                    val progress = model.progress.progress
+                    SignScreen(
+                        sign = sign,
+                        grade = progress.grade(sign),
+                        solved = progress.solvedCount(sign),
+                        checked = model.catalog.checked,
+                        onPractice = {
+                            practice.startTopic(sign.name, sign.questions)
+                            openSign = null
+                            destination = Destination.Practice
+                        },
+                        onBack = { openSign = null }
+                    )
                 } else {
                     when (destination) {
                         Destination.Home -> HomeScreen(
@@ -160,7 +182,14 @@ fun RulecadeApp(
                             onOpen = { openTopic = it.id },
                             onBack = goHome
                         )
-                        Destination.Catalog -> ComingSoonScreen(R.string.sign_catalog, goHome)
+                        Destination.Catalog -> CatalogScreen(
+                            catalog = model.catalog,
+                            progress = model.progress.progress,
+                            category = catalogTab,
+                            onCategory = { catalogTab = it },
+                            onOpen = { openSign = it.id },
+                            onBack = goHome
+                        )
                     }
                 }
             }

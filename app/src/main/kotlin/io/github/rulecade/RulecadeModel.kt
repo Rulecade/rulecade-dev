@@ -2,6 +2,7 @@ package io.github.rulecade
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import io.github.rulecade.catalog.Catalog
 import io.github.rulecade.library.Library
 import io.github.rulecade.progress.ProgressHolder
 import io.github.rulecade.progress.ProgressStore
@@ -21,6 +22,10 @@ class RulecadeModel(app: Application) : AndroidViewModel(app) {
 
     val library: Library = app.assets.open(Library.ASSET_PATH).bufferedReader().use {
         Library.parse(it.readText())
+    }
+
+    val catalog: Catalog = app.assets.open(Catalog.ASSET_PATH).bufferedReader().use {
+        Catalog.parse(it.readText())
     }
 
     private val writer = Executors.newSingleThreadExecutor()
