@@ -2,6 +2,7 @@ package io.github.rulecade
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import io.github.rulecade.library.Library
 import io.github.rulecade.progress.ProgressHolder
 import io.github.rulecade.progress.ProgressStore
 import io.github.rulecade.quiz.QuestionBank
@@ -16,6 +17,10 @@ class RulecadeModel(app: Application) : AndroidViewModel(app) {
 
     val bank: QuestionBank = app.assets.open(QuestionBank.ASSET_PATH).bufferedReader().use {
         QuestionBank.parse(it.readText())
+    }
+
+    val library: Library = app.assets.open(Library.ASSET_PATH).bufferedReader().use {
+        Library.parse(it.readText())
     }
 
     private val writer = Executors.newSingleThreadExecutor()

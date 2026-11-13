@@ -95,4 +95,17 @@
     <string name="practice_result_note">연습은 라이선스에 반영되지 않아요.</string>
     <string name="scene_lane">%1$d차로</string>
     <string name="scene_description">편도 %1$d차로 고속도로 그림</string>
+    <string name="library_tab_penalty">범칙금·벌점</string>
+    <string name="library_checked">법령 확인 %1$s</string>
+    <string name="library_changes">최근 바뀐 법</string>
+    <string name="library_quiz">퀴즈 %1$d/%2$d</string>
+    <string name="library_badge">%1$d %2$s</string>
+    <string name="library_change_date">%1$s %2$s</string>
+    <string name="library_topic_title">법규 라이브러리 · %1$s</string>
+    <string name="library_steps">이렇게 해요</string>
+    <string name="library_law">법령 원문 · %1$s</string>
+    <string name="library_fines">어기면 (승용차)</string>
+    <string name="library_practice">연습으로 %1$d문제 풀기</string>
+    <string name="library_source">출처: 국가법령정보센터(law.go.kr). %1$s 현행 법령과 대조했어요. 바뀐 날짜는 원문에 적힌 개정·신설일이에요.</string>
+    <string name="library_link">라이브러리에서 자세히 보기</string>
 </resources>

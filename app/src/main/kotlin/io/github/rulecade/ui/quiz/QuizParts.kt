@@ -54,6 +54,7 @@ import io.github.rulecade.quiz.QuizItem
 import io.github.rulecade.ui.component.RcButton
 import io.github.rulecade.ui.component.RcButtonStyle
 import io.github.rulecade.ui.component.RcProgressBar
+import io.github.rulecade.ui.library.LibraryLink
 import io.github.rulecade.ui.theme.Radius
 import io.github.rulecade.ui.theme.RulecadeTheme
 import io.github.rulecade.ui.theme.Sizes
@@ -233,17 +234,18 @@ internal fun RoundScreen(
                     )
                 )
             }
-            if (compact) {
-                // The prompt sits above the choices; after an answer the feedback scrolls in.
-                val scroll = rememberScrollState()
-                LaunchedEffect(answer) {
-                    if (answer == null) {
-                        scroll.scrollTo(0)
-                    } else {
-                        withFrameNanos { }
-                        scroll.animateScrollTo(scroll.maxValue)
-                    }
+            // After an answer the feedback scrolls into view; the next button stays below it.
+            val scroll = rememberScrollState()
+            LaunchedEffect(answer) {
+                if (answer == null) {
+                    scroll.scrollTo(0)
+                } else {
+                    withFrameNanos { }
+                    scroll.animateScrollTo(scroll.maxValue)
                 }
+            }
+            if (compact) {
+                // The prompt sits above the choices.
                 Column(
                     Modifier.weight(1f).verticalScroll(scroll),
                     verticalArrangement = Arrangement.spacedBy(Spacing.small)
@@ -275,12 +277,14 @@ internal fun RoundScreen(
                         Modifier.weight(CHOICES_WEIGHT).fillMaxHeight(),
                         verticalArrangement = Arrangement.spacedBy(Spacing.small)
                     ) {
-                        Choices(item, answer, onChoose)
-                        if (answer != null) {
-                            Feedback(round, answer, details)
-                            Spacer(Modifier.weight(1f))
-                            NextButton(round, onNext, onLeave)
+                        Column(
+                            Modifier.weight(1f).verticalScroll(scroll),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.small)
+                        ) {
+                            Choices(item, answer, onChoose)
+                            if (answer != null) Feedback(round, answer, details)
                         }
+                        if (answer != null) NextButton(round, onNext, onLeave)
                     }
                 }
             }
@@ -322,7 +326,10 @@ private fun Feedback(round: QuizRound, answer: Answer, details: Boolean) {
             color = if (right) colors.accent else colors.wrong
         )
         Text(question.explanation, style = type.bodyLarge)
-        if (details) Source(question.basis, question.penalty)
+        if (details) {
+            Source(question.basis, question.penalty)
+            LibraryLink(question.id)
+        }
     }
 }
 
@@ -568,6 +575,7 @@ private fun AnswerDetail(answer: Answer) {
             )
             Text(question.explanation, style = type.bodyMedium, color = colors.textSecondary)
             Source(question.basis, question.penalty)
+            LibraryLink(question.id)
         }
     }
 }
