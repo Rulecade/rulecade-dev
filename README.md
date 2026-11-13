@@ -35,7 +35,7 @@ scripts\emu.cmd run
 
 Virtual Console: `emu console` → http://127.0.0.1:8282 (`PLEOS_CONSOLE_PORT` to change).
 
-Day/night like the car: `emu theme day|night`. Slow animations: `emu anim 10` (`emu anim 1` restores). App window screenshot for PRs: `emu shot file.png`.
+Day/night like the car: `emu theme day|night`. Slow animations: `emu anim 10` (`emu anim 1` restores). Drive (the app locks while moving): `emu drive 40` (km/h, 60 s; `emu drive 40 120` for longer), then `emu park`. App window screenshot for PRs: `emu shot file.png`.
 
 ## Stack
 

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,21 +16,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.rulecade.quiz.License
 import io.github.rulecade.ui.ComingSoonScreen
 import io.github.rulecade.ui.home.HomeScreen
 import io.github.rulecade.ui.home.courseSummaries
 import io.github.rulecade.ui.license.LicenseCardScreen
 import io.github.rulecade.ui.license.earnedText
+import io.github.rulecade.ui.lock.DrivingLockScreen
+import io.github.rulecade.ui.lock.LocalDrivingLock
+import io.github.rulecade.ui.lock.LocationGateScreen
 import io.github.rulecade.ui.opening.OpeningOverlay
 import io.github.rulecade.ui.opening.OpeningState
 import io.github.rulecade.ui.quiz.RankedQuizScreen
 import io.github.rulecade.ui.theme.RulecadeTheme
+import io.github.rulecade.vehicle.LocationAccess
 
 enum class Destination { Home, Practice, Quiz, Library, Catalog }
 
 @Composable
-fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
+fun RulecadeApp(
+    model: RulecadeModel,
+    playOpening: Boolean,
+    settingsOnly: Boolean,
+    onAskLocation: () -> Unit
+) {
     val opening = remember { OpeningState(playOpening) }
     var destination by rememberSaveable { mutableStateOf(Destination.Home) }
     val goHome = { destination = Destination.Home }
@@ -40,33 +51,60 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
     val shown = openLicense
     val earned = shown?.let { model.progress.progress.licenses[it] }
 
-    Box(Modifier.fillMaxSize().background(RulecadeTheme.colors.backgroundPrimary)) {
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = opening.homeAlpha }) {
-            // The card view replaces the screen, so nothing behind it can be tapped or read.
-            if (shown != null && earned != null) {
-                LicenseCardScreen(
-                    license = shown,
-                    earned = earnedText(earned),
-                    solvedTotal = model.bank.byLicense(shown).size,
-                    onClose = { openLicense = null }
-                )
-            } else {
-                when (destination) {
-                    Destination.Home -> HomeScreen(
-                        courses = courses,
-                        onOpen = { destination = it },
-                        onOpenLicense = { openLicense = it },
-                        wordmarkModifier = Modifier.onGloballyPositioned {
-                            opening.target = it.positionInRoot()
-                        }
+    val access = model.driving.access
+    val locked = access == LocationAccess.Granted && model.driving.driving
+    // Without location the app cannot tell whether the car moves; the gate waits for the opening.
+    val gated = access != LocationAccess.Granted && !opening.isRunning
+    LaunchedEffect(locked) { if (locked) opening.skip() }
+    // The system dialog comes up by itself once per launch; after that the gate's button asks.
+    var asked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(gated) {
+        if (gated && !asked && access == LocationAccess.Denied) {
+            asked = true
+            onAskLocation()
+        }
+    }
+
+    CompositionLocalProvider(LocalDrivingLock provides locked) {
+        Box(Modifier.fillMaxSize().background(RulecadeTheme.colors.backgroundPrimary)) {
+            // What is underneath keeps its state, but nothing in it can be read or tapped.
+            val hidden = if (locked || gated) Modifier.clearAndSetSemantics {} else Modifier
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = opening.homeAlpha }
+                    .then(hidden)
+            ) {
+                // The card view replaces the screen, so nothing behind it can be tapped or read.
+                if (shown != null && earned != null) {
+                    LicenseCardScreen(
+                        license = shown,
+                        earned = earnedText(earned),
+                        solvedTotal = model.bank.byLicense(shown).size,
+                        onClose = { openLicense = null }
                     )
-                    Destination.Practice -> ComingSoonScreen(R.string.practice, goHome)
-                    Destination.Quiz -> RankedQuizScreen(model.rankedQuiz, courses, goHome)
-                    Destination.Library -> ComingSoonScreen(R.string.law_library, goHome)
-                    Destination.Catalog -> ComingSoonScreen(R.string.sign_catalog, goHome)
+                } else {
+                    when (destination) {
+                        Destination.Home -> HomeScreen(
+                            courses = courses,
+                            onOpen = { destination = it },
+                            onOpenLicense = { openLicense = it },
+                            wordmarkModifier = Modifier.onGloballyPositioned {
+                                opening.target = it.positionInRoot()
+                            }
+                        )
+                        Destination.Practice -> ComingSoonScreen(R.string.practice, goHome)
+                        Destination.Quiz -> RankedQuizScreen(model.rankedQuiz, courses, goHome)
+                        Destination.Library -> ComingSoonScreen(R.string.law_library, goHome)
+                        Destination.Catalog -> ComingSoonScreen(R.string.sign_catalog, goHome)
+                    }
                 }
             }
+            when {
+                gated -> LocationGateScreen(access, settingsOnly, onAskLocation)
+                locked -> DrivingLockScreen()
+            }
+            if (opening.isRunning) OpeningOverlay(opening)
         }
-        if (opening.isRunning) OpeningOverlay(opening)
     }
 }

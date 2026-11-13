@@ -35,7 +35,7 @@ scripts\emu.cmd run
 
 Virtual Console: `emu console` → http://127.0.0.1:8282 (`PLEOS_CONSOLE_PORT`로 변경)
 
-차량처럼 주간/야간 전환: `emu theme day|night`. 애니메이션 느리게: `emu anim 10`(`emu anim 1`로 복구). PR용 앱 창 스크린샷: `emu shot file.png`.
+차량처럼 주간/야간 전환: `emu theme day|night`. 애니메이션 느리게: `emu anim 10`(`emu anim 1`로 복구). 주행(움직이는 동안 앱이 잠김): `emu drive 40`(km/h, 60초; 더 길게는 `emu drive 40 120`), 멈추기: `emu park`. PR용 앱 창 스크린샷: `emu shot file.png`.
 
 ## 스택
 

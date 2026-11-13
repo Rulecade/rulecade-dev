@@ -1,10 +1,12 @@
 # Runs the Pleos Connect emulator outside Android Studio (Windows).
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('start', 'wait', 'stop', 'status', 'console', 'launch', 'run', 'theme', 'anim', 'shot')]
+    [ValidateSet('start', 'wait', 'stop', 'status', 'console', 'launch', 'run', 'theme', 'anim', 'drive', 'park', 'shot')]
     [string]$Command,
     [Parameter(Position = 1)]
-    [string]$Value
+    [string]$Value,
+    [Parameter(Position = 2)]
+    [string]$Seconds
 )
 
 Add-Type -AssemblyName System.Drawing
@@ -90,6 +92,26 @@ switch ($Command) {
         }
         Write-Host "Animation scale: $scale"
     }
+    { $_ -in 'drive', 'park' } {
+        # Moves the emulator's GPS north at a speed (km/h, default 40) for a while (seconds, default
+        # 60), one fix a second; the app locks from 10 km/h. park sends a few still fixes.
+        $culture = [System.Globalization.CultureInfo]::InvariantCulture
+        if ($Command -eq 'drive') {
+            $kmh = if ($Value) { [double]::Parse($Value, $culture) } else { 40.0 }
+            $count = if ($Seconds) { [int]$Seconds } else { 60 }
+        } else {
+            $kmh = 0.0
+            $count = 5
+        }
+        $knots = ($kmh / 1.852).ToString($culture)
+        $lat = 37.44
+        for ($i = 0; $i -lt $count; $i++) {
+            & $Adb emu geo fix 127.13 $lat.ToString($culture) 50 8 $knots | Out-Null
+            $lat += $kmh / 3.6 / 111320
+            Start-Sleep -Seconds 1
+        }
+        Write-Host "GPS at $kmh km/h for $count s"
+    }
     'shot' {
         # PR screenshot: the app window only, without the Pleos system UI.
         $out = [System.IO.Path]::GetFullPath($(if ($Value) { $Value } else { 'shot.png' }))
@@ -106,7 +128,7 @@ switch ($Command) {
         Write-Host "Saved $out"
     }
     default {
-        Write-Host 'usage: scripts\emu.cmd {start|wait|stop|status|console|launch|run|theme|anim|shot}'
+        Write-Host 'usage: scripts\emu.cmd {start|wait|stop|status|console|launch|run|theme|anim|drive|park|shot}'
         exit 1
     }
 }
