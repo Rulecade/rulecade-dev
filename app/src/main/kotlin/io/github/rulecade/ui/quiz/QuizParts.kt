@@ -68,6 +68,8 @@ private val ROW_LINE = 3.dp
 private val TOP_BAR_PROGRESS_WIDTH = 360.dp
 private val TOP_BAR_PROGRESS_COMPACT_WIDTH = 120.dp
 private val CHOICE_MIN_HEIGHT = 104.dp
+private val SCENE_HEIGHT = 440.dp
+private val SCENE_COMPACT_HEIGHT = 240.dp
 private val ANSWER_ROW_MIN_HEIGHT = 80.dp
 private val BADGE_SIZE = 56.dp
 private val MARK_SIZE = 44.dp
@@ -247,6 +249,9 @@ internal fun RoundScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.small)
                 ) {
                     Card(Modifier.fillMaxWidth()) {
+                        item.question.scene?.let {
+                            RoadScene(it, Modifier.fillMaxWidth().height(SCENE_COMPACT_HEIGHT))
+                        }
                         Text(item.question.prompt, style = type.headlineSmall)
                     }
                     Choices(item, answer, onChoose)
@@ -259,6 +264,9 @@ internal fun RoundScreen(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.extraLarge)
                 ) {
                     Card(Modifier.weight(PROMPT_WEIGHT).fillMaxHeight()) {
+                        item.question.scene?.let {
+                            RoadScene(it, Modifier.fillMaxWidth().height(SCENE_HEIGHT))
+                        }
                         Spacer(Modifier.weight(1f))
                         Text(item.question.prompt, style = type.headlineSmall)
                         Spacer(Modifier.weight(1f))

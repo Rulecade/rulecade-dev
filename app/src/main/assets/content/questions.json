@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-08",
+  "updated": "2026-11-13",
   "questions": [
     {
       "id": "highway-lane1-passing",
@@ -176,6 +176,63 @@
       "checked": "2026-11-08",
       "basis": "도로교통법 제19조 제1항",
       "penalty": "승용 범칙금 4만 원, 벌점 10점"
+    },
+    {
+      "id": "highway-truck-lane",
+      "license": "highway",
+      "prompt": "편도 3차로 고속도로, 앞지르기하지 않는 화물차의 차로는?",
+      "choices": ["3차로", "2차로", "1차로", "아무 차로나"],
+      "answer": 0,
+      "explanation": "화물차는 오른쪽 차로인 3차로로 달려요. 앞지르기할 때만 바로 왼쪽 2차로를 써요.",
+      "difficulty": "normal",
+      "checked": "2026-11-13",
+      "basis": "도로교통법 시행규칙 별표 9",
+      "scene": {
+        "lanes": 3,
+        "vehicles": [
+          {"kind": "truck", "lane": 3, "at": 0.5, "subject": true},
+          {"kind": "car", "lane": 2, "at": 0.2},
+          {"kind": "car", "lane": 1, "at": 0.75}
+        ]
+      }
+    },
+    {
+      "id": "highway-after-passing",
+      "license": "highway",
+      "prompt": "막히지 않는 편도 3차로 고속도로, 앞지르기를 마친 승용차는?",
+      "choices": ["2차로나 3차로로 옮긴다", "1차로를 계속 달린다", "속도를 줄여 1차로에 머문다", "갓길로 잠시 빠진다"],
+      "answer": 0,
+      "explanation": "1차로는 앞지르기할 때 쓰는 차로예요. 앞지르기를 마치면 2차로나 그보다 오른쪽 차로로 옮겨요.",
+      "difficulty": "normal",
+      "checked": "2026-11-13",
+      "basis": "도로교통법 시행규칙 별표 9",
+      "penalty": "승용 범칙금 4만 원, 벌점 10점",
+      "scene": {
+        "lanes": 3,
+        "vehicles": [
+          {"kind": "car", "lane": 1, "at": 0.3, "subject": true},
+          {"kind": "car", "lane": 2, "at": 0.6},
+          {"kind": "truck", "lane": 3, "at": 0.75}
+        ]
+      }
+    },
+    {
+      "id": "highway-two-lane-truck-passing",
+      "license": "highway",
+      "prompt": "편도 2차로 고속도로, 화물차가 앞차를 앞지를 때 쓰는 차로는?",
+      "choices": ["1차로", "갓길", "2차로 그대로", "앞지를 수 없다"],
+      "answer": 0,
+      "explanation": "편도 2차로 고속도로의 1차로는 앞지르려는 모든 자동차가 써요. 앞지르기를 마치면 2차로로 돌아와요.",
+      "difficulty": "normal",
+      "checked": "2026-11-13",
+      "basis": "도로교통법 시행규칙 별표 9",
+      "scene": {
+        "lanes": 2,
+        "vehicles": [
+          {"kind": "truck", "lane": 2, "at": 1.0, "subject": true},
+          {"kind": "car", "lane": 2, "at": 0.0}
+        ]
+      }
     },
     {
       "id": "intersection-right-turn-red",

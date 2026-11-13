@@ -93,4 +93,6 @@
     <string name="practice_keep">계속하기</string>
     <string name="practice_result_title">연습 · %1$s 결과</string>
     <string name="practice_result_note">연습은 라이선스에 반영되지 않아요.</string>
+    <string name="scene_lane">%1$d차로</string>
+    <string name="scene_description">편도 %1$d차로 고속도로 그림</string>
 </resources>
