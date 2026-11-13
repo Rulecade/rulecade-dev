@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import io.github.rulecade.progress.ProgressHolder
 import io.github.rulecade.progress.ProgressStore
 import io.github.rulecade.quiz.QuestionBank
+import io.github.rulecade.ui.quiz.PracticeQuiz
 import io.github.rulecade.ui.quiz.RankedQuiz
 import io.github.rulecade.vehicle.DrivingMonitor
 import java.io.File
@@ -23,6 +24,8 @@ class RulecadeModel(app: Application) : AndroidViewModel(app) {
         ProgressHolder(ProgressStore(File(app.filesDir, ProgressStore.FILE_NAME)), writer)
 
     val rankedQuiz = RankedQuiz(bank, progress)
+
+    val practiceQuiz = PracticeQuiz(bank, progress)
 
     // Kept here so the driving state survives a split-screen or day/night change.
     val driving = DrivingMonitor(app)

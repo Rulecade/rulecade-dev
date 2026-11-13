@@ -28,6 +28,7 @@ import io.github.rulecade.ui.lock.LocalDrivingLock
 import io.github.rulecade.ui.lock.LocationGateScreen
 import io.github.rulecade.ui.opening.OpeningOverlay
 import io.github.rulecade.ui.opening.OpeningState
+import io.github.rulecade.ui.quiz.PracticeScreen
 import io.github.rulecade.ui.quiz.RankedQuizScreen
 import io.github.rulecade.ui.theme.RulecadeTheme
 import io.github.rulecade.vehicle.LocationAccess
@@ -47,6 +48,7 @@ fun RulecadeApp(
     BackHandler(enabled = destination != Destination.Home, onBack = goHome)
     LaunchedEffect(opening) { opening.play() }
     val courses = courseSummaries(model.bank, model.progress.progress)
+    val practice = model.practiceQuiz
     var openLicense by rememberSaveable { mutableStateOf<License?>(null) }
     val shown = openLicense
     val earned = shown?.let { model.progress.progress.licenses[it] }
@@ -87,14 +89,40 @@ fun RulecadeApp(
                     when (destination) {
                         Destination.Home -> HomeScreen(
                             courses = courses,
+                            notebookCount = practice.notebook.size,
+                            onPractice = {
+                                practice.startMixed()
+                                destination = Destination.Practice
+                            },
+                            onRanked = { destination = Destination.Quiz },
+                            onNotebook = {
+                                practice.tab = null
+                                destination = Destination.Practice
+                            },
+                            onCourses = {
+                                practice.tab = License.entries.first()
+                                destination = Destination.Practice
+                            },
                             onOpen = { destination = it },
                             onOpenLicense = { openLicense = it },
                             wordmarkModifier = Modifier.onGloballyPositioned {
                                 opening.target = it.positionInRoot()
                             }
                         )
-                        Destination.Practice -> ComingSoonScreen(R.string.practice, goHome)
-                        Destination.Quiz -> RankedQuizScreen(model.rankedQuiz, courses, goHome)
+                        Destination.Practice -> PracticeScreen(
+                            practice,
+                            model.bank,
+                            model.progress.progress,
+                            goHome
+                        )
+                        Destination.Quiz -> RankedQuizScreen(
+                            model.rankedQuiz,
+                            courses,
+                            goHome
+                        ) { answers ->
+                            practice.startMissed(answers)
+                            destination = Destination.Practice
+                        }
                         Destination.Library -> ComingSoonScreen(R.string.law_library, goHome)
                         Destination.Catalog -> ComingSoonScreen(R.string.sign_catalog, goHome)
                     }

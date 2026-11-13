@@ -54,6 +54,8 @@ data class Question(
 data class QuestionBank(val version: Int, val updated: String, val questions: List<Question>) {
     fun byLicense(license: License) = questions.filter { it.license == license }
 
+    fun byId(id: String) = questions.firstOrNull { it.id == id }
+
     companion object {
         const val ASSET_PATH = "content/questions.json"
 

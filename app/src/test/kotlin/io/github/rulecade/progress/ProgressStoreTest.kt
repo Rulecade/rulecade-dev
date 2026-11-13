@@ -47,6 +47,33 @@ class ProgressStoreTest {
     }
 
     @Test
+    fun aSaveWithoutTheLastMissStillLoads() {
+        file.writeText(
+            "{\"version\":1,\"activeProfile\":\"default\",\"profiles\":{\"default\":" +
+                "{\"stats\":{\"h1\":{\"rankedWrong\":1}},\"notebook\":[\"h1\"]}}}"
+        )
+        val progress = ProgressStore(file).load().progress
+
+        assertEquals(QuestionStats(rankedWrong = 1), progress.stats["h1"])
+        assertEquals(listOf("h1"), progress.notebook)
+    }
+
+    @Test
+    fun theLastMissIsSavedByName() {
+        val missed = SaveData().withProgress(
+            Progress(
+                stats = mapOf(
+                    "h1" to QuestionStats(practiceWrong = 1, lastMissed = PlayMode.Practice)
+                )
+            )
+        )
+        ProgressStore(file).save(missed)
+
+        assertTrue(file.readText().contains("\"lastMissed\":\"practice\""))
+        assertEquals(missed, ProgressStore(file).load())
+    }
+
+    @Test
     fun saveReplacesTheFileAndLeavesNoTemporaryFile() {
         val store = ProgressStore(file)
         store.save(SaveData())
