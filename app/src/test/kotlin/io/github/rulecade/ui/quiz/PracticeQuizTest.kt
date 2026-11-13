@@ -104,8 +104,10 @@ class PracticeQuizTest {
         repeat(3) { practice.answer(right = true) }
 
         assertTrue(holder.value.progress.notebook.isEmpty())
-        practice.startNotebook()
+        practice.leave()
+        assertFalse(practice.again())
         assertNotNull(practice.result)
+        assertNull(practice.round)
     }
 
     @Test

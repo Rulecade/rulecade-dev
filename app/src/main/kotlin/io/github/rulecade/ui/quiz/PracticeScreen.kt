@@ -101,7 +101,8 @@ fun PracticeScreen(quiz: PracticeQuiz, bank: QuestionBank, progress: Progress, o
                             quiz.close()
                             onHome()
                         },
-                        onOneMore = quiz::again,
+                        // An emptied notebook has nothing to replay; its list says so.
+                        onOneMore = { if (!quiz.again()) done() },
                         modifier = modifier
                     )
                 }

@@ -78,10 +78,11 @@ class PracticeQuiz(
     fun startMissed(answers: List<Answer>) =
         start(PracticeSet.Missed, answers.filter { !it.correct }.map { it.item.question }, false)
 
-    // Plays the finished set again; mixed and notebook rounds pick their questions anew.
-    fun again() {
-        val last = result ?: return
-        when (last.set) {
+    // Plays the finished set again; mixed and notebook rounds pick their questions anew. False
+    // when there is nothing left to play (an emptied notebook).
+    fun again(): Boolean {
+        val last = result ?: return false
+        return when (last.set) {
             PracticeSet.Mixed -> startMixed()
             PracticeSet.Notebook -> startNotebook()
             else -> start(last.set, last.questions, fromList)
@@ -110,10 +111,11 @@ class PracticeQuiz(
         result = null
     }
 
-    private fun start(set: PracticeSet, questions: List<Question>, fromList: Boolean) {
-        if (questions.isEmpty()) return
+    private fun start(set: PracticeSet, questions: List<Question>, fromList: Boolean): Boolean {
+        if (questions.isEmpty()) return false
         this.fromList = fromList
         round = PracticeRound(set, questions, QuizSession(questions, questions.size, random))
         result = null
+        return true
     }
 }
