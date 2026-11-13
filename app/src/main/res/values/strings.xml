@@ -61,15 +61,6 @@
     <string name="license_card_title">라이선스 카드</string>
     <string name="license_card_body">%1$s 실전에서 %2$d문제를 모두 맞혀 받았어요.</string>
     <string name="license_close">닫기</string>
-    <string name="lock_title">주행 중에는 쉬어 갈게요</string>
-    <string name="lock_body">안전한 곳에 차를 세우면 하던 곳에서 이어서 할 수 있어요.</string>
-    <string name="gate_permission_title">위치 권한이 필요해요</string>
-    <string name="gate_permission_body">주행 중에는 화면을 잠가 안전을 지켜요. 차가 움직이는지 확인하는 데만 위치를 써요. 위치는 저장하거나 보내지 않아요.</string>
-    <string name="gate_permission_button">권한 허용</string>
-    <string name="gate_settings_button">설정 열기</string>
-    <string name="gate_off_title">위치를 켜 주세요</string>
-    <string name="gate_off_body">주행 중에는 화면을 잠가 안전을 지켜요. 차가 움직이는지 확인하려면 기기 위치가 켜져 있어야 해요.</string>
-    <string name="gate_off_button">위치 설정 열기</string>
     <string name="home_notebook">오답 노트</string>
     <string name="home_courses">코스별 문제</string>
     <string name="home_count">%1$d문제</string>

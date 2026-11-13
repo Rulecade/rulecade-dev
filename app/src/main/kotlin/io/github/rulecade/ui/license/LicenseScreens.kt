@@ -57,7 +57,6 @@ import io.github.rulecade.ui.component.RcButtonStyle
 import io.github.rulecade.ui.component.RcProgressBar
 import io.github.rulecade.ui.home.CourseSummary
 import io.github.rulecade.ui.home.label
-import io.github.rulecade.ui.lock.LocalDrivingLock
 import io.github.rulecade.ui.theme.Radius
 import io.github.rulecade.ui.theme.RcColors
 import io.github.rulecade.ui.theme.RulecadeTheme
@@ -106,7 +105,7 @@ fun LicenseAwardScreen(
     LaunchedEffect(Unit) {
         if (!animate) return@LaunchedEffect
         val start = withFrameMillis { it }
-        // A skip (tap or driving lock) sets the clock to the end; a frame must not undo it.
+        // A skip (a tap) sets the clock to the end; a frame must not undo it.
         while (!done && clock.floatValue < Fireworks.END_MILLIS) {
             withFrameMillis { if (!done) clock.floatValue = (it - start) / scale }
         }
@@ -116,9 +115,6 @@ fun LicenseAwardScreen(
         clock.floatValue = Fireworks.END_MILLIS.toFloat()
         done = true
     }
-    // The driving lock ends the fireworks, so they never replay once the car stops.
-    val locked = LocalDrivingLock.current
-    LaunchedEffect(locked) { if (locked) skip() }
 
     BoxWithConstraints(
         Modifier

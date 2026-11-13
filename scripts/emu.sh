@@ -87,18 +87,25 @@ case "${1:-}" in
     echo "Animation scale: $scale"
     ;;
   drive|park)
-    # Moves the emulator's GPS north at a speed (km/h, default 40) for a while (seconds, default
-    # 60), one fix a second; the app locks from 10 km/h. park sends a few still fixes.
-    if [ "$1" = drive ]; then kmh="${2:-40}"; seconds="${3:-60}"; else kmh=0; seconds=5; fi
-    knots=$(awk "BEGIN { print $kmh / 1.852 }")
-    step=$(awk "BEGIN { print $kmh / 3.6 / 111320 }")
-    lat=37.44
-    for _ in $(seq 1 "$seconds"); do
-      "$ADB" emu geo fix 127.13 "$lat" 50 8 "$knots" >/dev/null
-      lat=$(awk "BEGIN { print $lat + $step }")
-      sleep 1
-    done
-    echo "GPS at $kmh km/h for $seconds s"
+    # Shifts gear through the Virtual Console: drive puts the car in D at a speed (km/h, default
+    # 40), park stops it in P. In D, Pleos covers apps that are not Distraction Optimized.
+    # Every request needs a fresh console session; the gear stays after the session ends.
+    "$ADB" forward "tcp:$CONSOLE_PORT" tcp:8088 >/dev/null
+    url="http://127.0.0.1:$CONSOLE_PORT"
+    send() {
+      curl -fsS -m 5 -X POST "$url/browser/session?client=emu" -o /dev/null
+      curl -fsS -m 5 -X PUT "$url$1" -o /dev/null
+    }
+    if [ "$1" = drive ]; then
+      kmh="${2:-40}"
+      send "/vehicle/gear?gear=Drive"
+      send "/vehicle/controls?speed=$kmh&accelerator=30&brake=0"
+      echo "Gear D at $kmh km/h"
+    else
+      send "/vehicle/controls?speed=0&accelerator=0&brake=50"
+      send "/vehicle/gear?gear=Park"
+      echo "Gear P"
+    fi
     ;;
   shot)
     # PR screenshot: the app window only, without the Pleos system UI.

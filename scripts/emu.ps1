@@ -4,9 +4,7 @@ param(
     [ValidateSet('start', 'wait', 'stop', 'status', 'console', 'launch', 'run', 'theme', 'anim', 'drive', 'park', 'shot')]
     [string]$Command,
     [Parameter(Position = 1)]
-    [string]$Value,
-    [Parameter(Position = 2)]
-    [string]$Seconds
+    [string]$Value
 )
 
 Add-Type -AssemblyName System.Drawing
@@ -93,24 +91,25 @@ switch ($Command) {
         Write-Host "Animation scale: $scale"
     }
     { $_ -in 'drive', 'park' } {
-        # Moves the emulator's GPS north at a speed (km/h, default 40) for a while (seconds, default
-        # 60), one fix a second; the app locks from 10 km/h. park sends a few still fixes.
-        $culture = [System.Globalization.CultureInfo]::InvariantCulture
+        # Shifts gear through the Virtual Console: drive puts the car in D at a speed (km/h,
+        # default 40), park stops it in P. In D, Pleos covers apps that are not Distraction
+        # Optimized. Every request needs a fresh console session; the gear stays after it ends.
+        & $Adb forward "tcp:$ConsolePort" tcp:8088 | Out-Null
+        $url = "http://127.0.0.1:$ConsolePort"
+        function Send($path) {
+            Invoke-WebRequest -UseBasicParsing -Method Post -TimeoutSec 5 "$url/browser/session?client=emu" | Out-Null
+            Invoke-WebRequest -UseBasicParsing -Method Put -TimeoutSec 5 "$url$path" | Out-Null
+        }
         if ($Command -eq 'drive') {
-            $kmh = if ($Value) { [double]::Parse($Value, $culture) } else { 40.0 }
-            $count = if ($Seconds) { [int]$Seconds } else { 60 }
+            $kmh = if ($Value) { [int]$Value } else { 40 }
+            Send '/vehicle/gear?gear=Drive'
+            Send "/vehicle/controls?speed=$kmh&accelerator=30&brake=0"
+            Write-Host "Gear D at $kmh km/h"
         } else {
-            $kmh = 0.0
-            $count = 5
+            Send '/vehicle/controls?speed=0&accelerator=0&brake=50'
+            Send '/vehicle/gear?gear=Park'
+            Write-Host 'Gear P'
         }
-        $knots = ($kmh / 1.852).ToString($culture)
-        $lat = 37.44
-        for ($i = 0; $i -lt $count; $i++) {
-            & $Adb emu geo fix 127.13 $lat.ToString($culture) 50 8 $knots | Out-Null
-            $lat += $kmh / 3.6 / 111320
-            Start-Sleep -Seconds 1
-        }
-        Write-Host "GPS at $kmh km/h for $count s"
     }
     'shot' {
         # PR screenshot: the app window only, without the Pleos system UI.

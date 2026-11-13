@@ -9,7 +9,6 @@ import io.github.rulecade.progress.ProgressStore
 import io.github.rulecade.quiz.QuestionBank
 import io.github.rulecade.ui.quiz.PracticeQuiz
 import io.github.rulecade.ui.quiz.RankedQuiz
-import io.github.rulecade.vehicle.DrivingMonitor
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -37,12 +36,8 @@ class RulecadeModel(app: Application) : AndroidViewModel(app) {
 
     val practiceQuiz = PracticeQuiz(bank, progress)
 
-    // Kept here so the driving state survives a split-screen or day/night change.
-    val driving = DrivingMonitor(app)
-
     // Queued saves still run after shutdown.
     override fun onCleared() {
-        driving.stop()
         writer.shutdown()
     }
 }
