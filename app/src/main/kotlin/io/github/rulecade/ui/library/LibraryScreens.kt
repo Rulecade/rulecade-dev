@@ -72,13 +72,13 @@ val LibraryTab.label: Int
     }
 
 @Composable
-private fun dateText(iso: String): String {
+internal fun dateText(iso: String): String {
     val pattern = stringResource(R.string.license_date_pattern)
     return LocalDate.parse(iso).format(DateTimeFormatter.ofPattern(pattern))
 }
 
 @Composable
-private fun Page(compact: Boolean, content: @Composable ColumnScope.() -> Unit) = Column(
+internal fun Page(compact: Boolean, content: @Composable ColumnScope.() -> Unit) = Column(
     Modifier
         .fillMaxSize()
         .padding(
@@ -96,7 +96,7 @@ private fun Page(compact: Boolean, content: @Composable ColumnScope.() -> Unit) 
 )
 
 @Composable
-private fun Header(title: String, onBack: () -> Unit, trailing: String? = null) = Row(
+internal fun Header(title: String, onBack: () -> Unit, trailing: String? = null) = Row(
     Modifier.fillMaxWidth().height(Sizes.button),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(Spacing.medium)

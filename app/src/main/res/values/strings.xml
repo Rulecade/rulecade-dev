@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name">Rulecade</string>
     <string name="back">뒤로</string>
-    <string name="coming_soon">다음 업데이트에서 열려요</string>
     <string name="ranked">실전</string>
     <string name="practice">연습</string>
     <string name="law_library">법규 라이브러리</string>
@@ -108,4 +107,28 @@
     <string name="library_practice">연습으로 %1$d문제 풀기</string>
     <string name="library_source">출처: 국가법령정보센터(law.go.kr). %1$s 현행 법령과 대조했어요. 바뀐 날짜는 원문에 적힌 개정·신설일이에요.</string>
     <string name="library_link">라이브러리에서 자세히 보기</string>
+    <string name="sign_unprotected_text">비보호</string>
+    <string name="catalog_collected">수집 %1$d / %2$d</string>
+    <string name="catalog_tab_caution">주의</string>
+    <string name="catalog_tab_regulation">규제</string>
+    <string name="catalog_tab_instruction">지시</string>
+    <string name="catalog_kind_caution">주의표지</string>
+    <string name="catalog_kind_regulation">규제표지</string>
+    <string name="catalog_kind_instruction">지시표지</string>
+    <string name="grade_uncollected">미수집</string>
+    <string name="grade_collected">수집</string>
+    <string name="grade_mastered">마스터</string>
+    <string name="catalog_legend_uncollected">미수집</string>
+    <string name="catalog_legend_collected">수집 · 연결 문제를 실전에서 하나 맞힘</string>
+    <string name="catalog_legend_mastered">마스터 · 모두 맞힘</string>
+    <string name="sign_title">표지판 도감 · %1$s</string>
+    <string name="sign_number">%1$s %2$d · 도로교통법 시행규칙 별표 6</string>
+    <string name="sign_meaning">표지의 뜻 · 도로교통법 시행규칙 별표 6</string>
+    <string name="sign_linked">연결된 문제</string>
+    <string name="sign_solved">실전에서 맞힌 문제</string>
+    <string name="sign_solved_value">%2$d개 중 %1$d개</string>
+    <string name="sign_to_master">마스터까지</string>
+    <string name="sign_to_master_value">%1$d문제 더 맞히기</string>
+    <string name="sign_mastered">모두 맞혔어요</string>
+    <string name="sign_source">출처: 국가법령정보센터(law.go.kr). %1$s 현행 법령과 대조했어요.</string>
 </resources>
