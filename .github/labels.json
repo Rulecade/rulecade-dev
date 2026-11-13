@@ -9,6 +9,7 @@
   { "name": "area:game", "color": "C2E0C6", "description": "Mini games" },
   { "name": "area:quiz", "color": "C2E0C6", "description": "Quiz and content" },
   { "name": "area:catalog", "color": "C2E0C6", "description": "Sign catalog and licenses" },
+  { "name": "area:library", "color": "C2E0C6", "description": "Law library" },
   { "name": "area:navi", "color": "C2E0C6", "description": "NaviHelper events" },
   { "name": "area:vehicle", "color": "C2E0C6", "description": "Vehicle SDK and driving state" },
   { "name": "area:infra", "color": "C2E0C6", "description": "Build, scripts, emulator" },

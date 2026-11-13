@@ -17,10 +17,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import io.github.rulecade.library.LibraryTab
 import io.github.rulecade.quiz.License
 import io.github.rulecade.ui.ComingSoonScreen
 import io.github.rulecade.ui.home.HomeScreen
 import io.github.rulecade.ui.home.courseSummaries
+import io.github.rulecade.ui.library.LibraryScreen
+import io.github.rulecade.ui.library.LocalLibraryLink
+import io.github.rulecade.ui.library.TopicScreen
 import io.github.rulecade.ui.license.LicenseCardScreen
 import io.github.rulecade.ui.license.earnedText
 import io.github.rulecade.ui.lock.DrivingLockScreen
@@ -52,6 +56,13 @@ fun RulecadeApp(
     var openLicense by rememberSaveable { mutableStateOf<License?>(null) }
     val shown = openLicense
     val earned = shown?.let { model.progress.progress.licenses[it] }
+    // A library topic opens over whatever is showing; back returns there.
+    var openTopic by rememberSaveable { mutableStateOf<String?>(null) }
+    val topic = openTopic?.let { model.library.topic(it) }
+    var libraryTab by rememberSaveable { mutableStateOf<LibraryTab?>(null) }
+    val libraryLink: (String) -> (() -> Unit)? = { id ->
+        model.library.topicFor(id)?.let { t -> { openTopic = t.id } }
+    }
 
     val access = model.driving.access
     val locked = access == LocationAccess.Granted && model.driving.driving
@@ -67,7 +78,10 @@ fun RulecadeApp(
         }
     }
 
-    CompositionLocalProvider(LocalDrivingLock provides locked) {
+    CompositionLocalProvider(
+        LocalDrivingLock provides locked,
+        LocalLibraryLink provides libraryLink
+    ) {
         Box(Modifier.fillMaxSize().background(RulecadeTheme.colors.backgroundPrimary)) {
             // What is underneath keeps its state, but nothing in it can be read or tapped.
             val hidden = if (locked || gated) Modifier.clearAndSetSemantics {} else Modifier
@@ -84,6 +98,18 @@ fun RulecadeApp(
                         earned = earnedText(earned),
                         solvedTotal = model.bank.byLicense(shown).size,
                         onClose = { openLicense = null }
+                    )
+                } else if (topic != null) {
+                    TopicScreen(
+                        topic = topic,
+                        checked = model.library.checked,
+                        questionCount = topic.questions.count { model.bank.byId(it) != null },
+                        onPractice = {
+                            practice.startTopic(topic.title, topic.questions)
+                            openTopic = null
+                            destination = Destination.Practice
+                        },
+                        onBack = { openTopic = null }
                     )
                 } else {
                     when (destination) {
@@ -123,7 +149,17 @@ fun RulecadeApp(
                             practice.startMissed(answers)
                             destination = Destination.Practice
                         }
-                        Destination.Library -> ComingSoonScreen(R.string.law_library, goHome)
+                        Destination.Library -> LibraryScreen(
+                            library = model.library,
+                            tab = libraryTab,
+                            onTab = { libraryTab = it },
+                            solved = { t ->
+                                val questions = t.questions.mapNotNull(model.bank::byId)
+                                model.progress.progress.solvedCount(questions) to questions.size
+                            },
+                            onOpen = { openTopic = it.id },
+                            onBack = goHome
+                        )
                         Destination.Catalog -> ComingSoonScreen(R.string.sign_catalog, goHome)
                     }
                 }

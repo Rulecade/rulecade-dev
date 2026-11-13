@@ -23,6 +23,9 @@ sealed interface PracticeSet {
     data class Course(val license: License) : PracticeSet
 
     data class Single(val license: License) : PracticeSet
+
+    // The questions of a library topic.
+    data class Topic(val title: String) : PracticeSet
 }
 
 class PracticeRound internal constructor(
@@ -74,6 +77,9 @@ class PracticeQuiz(
 
     fun startSingle(question: Question) =
         start(PracticeSet.Single(question.license), listOf(question), true)
+
+    fun startTopic(title: String, ids: List<String>) =
+        start(PracticeSet.Topic(title), ids.mapNotNull(bank::byId), false)
 
     fun startMissed(answers: List<Answer>) =
         start(PracticeSet.Missed, answers.filter { !it.correct }.map { it.item.question }, false)

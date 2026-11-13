@@ -2,7 +2,6 @@ package io.github.rulecade.ui.quiz
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,18 +11,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.rulecade.R
@@ -36,10 +32,10 @@ import io.github.rulecade.quiz.QuestionBank
 import io.github.rulecade.ui.component.COMPACT_WIDTH
 import io.github.rulecade.ui.component.RcButton
 import io.github.rulecade.ui.component.RcButtonStyle
+import io.github.rulecade.ui.component.RcTab
 import io.github.rulecade.ui.home.label
 import io.github.rulecade.ui.theme.Radius
 import io.github.rulecade.ui.theme.RulecadeTheme
-import io.github.rulecade.ui.theme.Sizes
 import io.github.rulecade.ui.theme.Spacing
 
 private val ROW_MIN_HEIGHT = 112.dp
@@ -118,6 +114,7 @@ private fun setName(set: PracticeSet) = when (set) {
     PracticeSet.Missed -> stringResource(R.string.practice_set_missed)
     is PracticeSet.Course -> stringResource(set.license.label)
     is PracticeSet.Single -> stringResource(set.license.label)
+    is PracticeSet.Topic -> set.title
 }
 
 // Tabs for the notebook and each course; a question can be solved alone or all of a tab at once.
@@ -142,7 +139,7 @@ private fun QuestionList(
         horizontalArrangement = Arrangement.spacedBy(Spacing.small),
         verticalArrangement = Arrangement.spacedBy(Spacing.small)
     ) {
-        Tab(
+        RcTab(
             stringResource(
                 R.string.practice_tab,
                 stringResource(R.string.home_notebook),
@@ -151,7 +148,7 @@ private fun QuestionList(
             selected = tab == null
         ) { quiz.tab = null }
         License.entries.forEach { license ->
-            Tab(
+            RcTab(
                 stringResource(
                     R.string.practice_tab,
                     stringResource(license.label),
@@ -203,25 +200,6 @@ private fun missed(progress: Progress, question: Question, inNotebook: Boolean):
         PlayMode.Ranked -> stringResource(R.string.practice_missed_ranked)
         PlayMode.Practice -> stringResource(R.string.practice_missed_practice)
         null -> null
-    }
-}
-
-@Composable
-private fun Tab(text: String, selected: Boolean, onClick: () -> Unit) {
-    val colors = RulecadeTheme.colors
-    Box(
-        Modifier
-            .height(Sizes.touchMinimum)
-            .background(if (selected) colors.accentSoft else colors.buttonBasicEnabled, CircleShape)
-            .clickable(role = Role.Tab, onClick = onClick)
-            .padding(horizontal = Spacing.medium),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text,
-            style = RulecadeTheme.typography.label,
-            color = if (selected) colors.accent else colors.textSecondary
-        )
     }
 }
 
