@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -80,6 +81,7 @@ private const val START_CARD_WEIGHT = 1.25f
 private val RECENT_TILE = 112.dp
 private val RECENT_TILE_COMPACT = 64.dp
 private const val RECENT_SIGN_SHARE = 0.75f
+private val PROFILE_AVATAR = 48.dp
 
 val License.label: Int
     get() = when (this) {
@@ -102,6 +104,8 @@ fun HomeScreen(
     recent: List<Sign>,
     onOpenSign: (Sign) -> Unit,
     onRecentShown: () -> Unit,
+    profileName: String,
+    onProfiles: () -> Unit,
     modifier: Modifier = Modifier,
     wordmarkModifier: Modifier = Modifier
 ) {
@@ -148,11 +152,13 @@ fun HomeScreen(
         ) {
             // Same height as a button so the wordmark stays put when top bar actions arrive; a
             // split window is short on height, so there it is a touch target's height.
-            Box(
+            Row(
                 Modifier.height(if (compact) Sizes.touchMinimum else Sizes.button),
-                contentAlignment = Alignment.CenterStart
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 PixelWordmark(wordmarkModifier)
+                Spacer(Modifier.weight(1f))
+                ProfileChip(profileName, onProfiles)
             }
             if (compact) {
                 StartCard(start, Modifier.fillMaxWidth(), compact = true)
@@ -261,6 +267,30 @@ private fun StartCard(actions: StartActions, modifier: Modifier, compact: Boolea
                 Modifier.weight(1f)
             )
         }
+    }
+}
+
+// Who is playing; opens the profile picker.
+@Composable
+private fun ProfileChip(name: String, onClick: () -> Unit) {
+    val colors = RulecadeTheme.colors
+    Row(
+        Modifier
+            .height(Sizes.touchMinimum)
+            .clip(RoundedCornerShape(Radius.button))
+            .background(colors.buttonBasicEnabled)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = Spacing.extraSmall, end = Spacing.medium),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.small)
+    ) {
+        Box(
+            Modifier.size(PROFILE_AVATAR).background(colors.accentSoft, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(name.take(1), style = RulecadeTheme.typography.label, color = colors.accent)
+        }
+        Text(name, style = RulecadeTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold))
     }
 }
 

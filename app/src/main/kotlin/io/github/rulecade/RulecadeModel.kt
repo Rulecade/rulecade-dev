@@ -3,6 +3,9 @@ package io.github.rulecade
 import android.app.Application
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import io.github.rulecade.catalog.Catalog
 import io.github.rulecade.library.Library
@@ -12,6 +15,7 @@ import io.github.rulecade.progress.ProgressStore
 import io.github.rulecade.quiz.QuestionBank
 import io.github.rulecade.ui.quiz.PracticeQuiz
 import io.github.rulecade.ui.quiz.RankedQuiz
+import io.github.rulecade.vehicle.SeatWatcher
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -43,11 +47,22 @@ class RulecadeModel(app: Application) : AndroidViewModel(app) {
 
     // Signs passed on the road while the app runs; progress only changes on the main thread.
     private val navi = NaviWatcher(app) { sign ->
-        main.post { progress.update { it.discover(sign) } }
+        main.post { progress.discover(sign) }
+    }.also { it.start() }
+
+    // Someone in the passenger seat; the app offers profiles once per run when it turns true.
+    var passenger by mutableStateOf(false)
+        private set
+    var passengerAsked = false
+    var profilesAsked = false
+
+    private val seat = SeatWatcher(app) { seated ->
+        main.post { passenger = seated }
     }.also { it.start() }
 
     // Queued saves still run after shutdown.
     override fun onCleared() {
+        seat.stop()
         navi.stop()
         writer.shutdown()
     }

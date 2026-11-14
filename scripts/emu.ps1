@@ -1,7 +1,7 @@
 # Runs the Pleos Connect emulator outside Android Studio (Windows).
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('start', 'wait', 'stop', 'status', 'console', 'launch', 'run', 'theme', 'anim', 'drive', 'park', 'navi', 'shot')]
+    [ValidateSet('start', 'wait', 'stop', 'status', 'console', 'launch', 'run', 'theme', 'anim', 'drive', 'park', 'seat', 'navi', 'shot')]
     [string]$Command,
     [Parameter(Position = 1)]
     [string]$Value
@@ -111,6 +111,16 @@ switch ($Command) {
             Write-Host 'Gear P'
         }
     }
+    'seat' {
+        # Passenger seat through the Virtual Console: on seats someone beside the driver, off
+        # empties the seat. The app then offers profiles.
+        & $Adb forward "tcp:$ConsolePort" tcp:8088 | Out-Null
+        $url = "http://127.0.0.1:$ConsolePort"
+        $occupied = if ($Value -eq 'off') { 'false' } else { 'true' }
+        Invoke-WebRequest -UseBasicParsing -Method Post -TimeoutSec 5 "$url/browser/session?client=emu" | Out-Null
+        Invoke-WebRequest -UseBasicParsing -Method Put -TimeoutSec 5 "$url/vehicle/seat?kind=occupied&area=passenger&value=$occupied" | Out-Null
+        Write-Host "Passenger seat occupied: $occupied"
+    }
     'navi' {
         # Debug builds only: replays a short drive's navigation events (school zone, no-parking
         # zone, speed limit, roundabout) into the running app, which finds their signs.
@@ -133,7 +143,7 @@ switch ($Command) {
         Write-Host "Saved $out"
     }
     default {
-        Write-Host 'usage: scripts\emu.cmd {start|wait|stop|status|console|launch|run|theme|anim|drive|park|navi|shot}'
+        Write-Host 'usage: scripts\emu.cmd {start|wait|stop|status|console|launch|run|theme|anim|drive|park|seat|navi|shot}'
         exit 1
     }
 }

@@ -90,6 +90,7 @@ private fun animationScale(): Float {
 @Composable
 fun LicenseAwardScreen(
     license: License,
+    owner: String,
     earned: String,
     signs: List<CardSign>,
     stats: AwardStats,
@@ -176,7 +177,13 @@ fun LicenseAwardScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 val width = minOf(cardWidth, COMPACT_CARD_MAX_WIDTH)
-                LicenseCard(license, earned, signs, Modifier.fitCardWidth(width).then(cardIn))
+                LicenseCard(
+                    license,
+                    owner,
+                    earned,
+                    signs,
+                    Modifier.fitCardWidth(width).then(cardIn)
+                )
                 AwardText(license, stats, onResult, onHome, Modifier.fillMaxWidth().then(textIn))
             }
         } else {
@@ -190,7 +197,7 @@ fun LicenseAwardScreen(
                 horizontalArrangement = Arrangement.spacedBy(64.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                LicenseCard(license, earned, signs, cardIn)
+                LicenseCard(license, owner, earned, signs, cardIn)
                 AwardText(license, stats, onResult, onHome, Modifier.weight(1f).then(textIn))
             }
         }
@@ -359,6 +366,7 @@ private fun DrawScope.drawFrame(
 @Composable
 fun LicenseCardScreen(
     license: License,
+    owner: String,
     earned: String,
     signs: List<CardSign>,
     solvedTotal: Int,
@@ -406,6 +414,7 @@ fun LicenseCardScreen(
                 ) {
                     LicenseCard(
                         license,
+                        owner,
                         earned,
                         signs,
                         Modifier.fitCardWidth(cardWidth)
@@ -418,7 +427,7 @@ fun LicenseCardScreen(
                     horizontalArrangement = Arrangement.spacedBy(64.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    LicenseCard(license, earned, signs)
+                    LicenseCard(license, owner, earned, signs)
                     Column(Modifier.weight(1f)) {
                         CardText(license, earned, solvedTotal, onClose, compact = false)
                     }

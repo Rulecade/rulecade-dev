@@ -48,6 +48,7 @@ private val ACTION_MIN_WIDTH = 220.dp
 fun RankedQuizScreen(
     quiz: RankedQuiz,
     courses: List<CourseSummary>,
+    owner: String,
     cardSigns: (License) -> List<CardSign>,
     onHome: () -> Unit,
     onPracticeMissed: (List<Answer>) -> Unit
@@ -55,6 +56,7 @@ fun RankedQuizScreen(
     RankedQuizContent(
         quiz,
         courses,
+        owner,
         cardSigns,
         onHome,
         onPracticeMissed,
@@ -66,6 +68,7 @@ fun RankedQuizScreen(
 private fun RankedQuizContent(
     quiz: RankedQuiz,
     courses: List<CourseSummary>,
+    owner: String,
     cardSigns: (License) -> List<CardSign>,
     onHome: () -> Unit,
     onPracticeMissed: (List<Answer>) -> Unit,
@@ -101,6 +104,7 @@ private fun RankedQuizContent(
         }
         award != null && result != null && earned != null -> LicenseAwardScreen(
             license = award,
+            owner = owner,
             earned = earnedText(earned),
             signs = cardSigns(award),
             stats = AwardStats(

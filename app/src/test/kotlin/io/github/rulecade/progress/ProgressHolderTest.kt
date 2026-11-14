@@ -34,4 +34,20 @@ class ProgressHolderTest {
         queued.forEach { it.run() }
         assertEquals(holder.data, store.load())
     }
+
+    // The road is the car's: a sign found counts for every profile, the active one stays.
+    @Test
+    fun discoveriesReachEveryProfile() {
+        val holder = ProgressHolder(store) { it.run() }
+        holder.addProfile("지우")
+        val second = holder.data.activeProfile
+        holder.switchProfile(SaveData.DEFAULT_PROFILE)
+        holder.discover("children")
+        assertEquals(SaveData.DEFAULT_PROFILE, holder.data.activeProfile)
+        holder.data.profileIds.forEach {
+            assertEquals(setOf("children"), holder.data.progressOf(it).discoveredSigns)
+        }
+        assertEquals(listOf("children"), holder.data.progressOf(second).recentSigns)
+        assertEquals(holder.data, store.load())
+    }
 }
