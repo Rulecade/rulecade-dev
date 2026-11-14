@@ -92,6 +92,7 @@ private val SignCategory.kindLabel: Int
 private val Grade.label: Int
     get() = when (this) {
         Grade.Uncollected -> R.string.grade_uncollected
+        Grade.Discovered -> R.string.grade_discovered
         Grade.Collected -> R.string.grade_collected
         Grade.Mastered -> R.string.grade_mastered
     }
@@ -107,6 +108,11 @@ private fun Grade.colors(): GradeColors {
             colors.surfaceTile,
             colors.gradeSilverSoft,
             colors.gradeSilver
+        )
+        Grade.Discovered -> GradeColors(
+            colors.gradeSilverSoft,
+            colors.gradeSilver,
+            colors.textSecondary
         )
         Grade.Collected -> GradeColors(colors.gradeGoldSoft, colors.gradeGoldLine, colors.gradeGold)
         Grade.Mastered -> GradeColors(colors.accentSoft, colors.accent, colors.accent)
@@ -145,7 +151,7 @@ fun CatalogScreen(
     val categories = SignCategory.entries.filter { catalog.byCategory(it).isNotEmpty() }
     val current = category?.takeIf { it in categories } ?: categories.firstOrNull()
     val signs = current?.let { catalog.byCategory(it) }.orEmpty()
-    val collected = catalog.signs.count { progress.grade(it) != Grade.Uncollected }
+    val collected = catalog.signs.count { progress.grade(it) >= Grade.Collected }
     Page(compact) {
         Header(
             stringResource(R.string.sign_catalog),
@@ -223,6 +229,7 @@ private fun Legend() = FlowRow(
 ) {
     listOf(
         Grade.Uncollected to R.string.catalog_legend_uncollected,
+        Grade.Discovered to R.string.catalog_legend_discovered,
         Grade.Collected to R.string.catalog_legend_collected,
         Grade.Mastered to R.string.catalog_legend_mastered
     ).forEach { (grade, text) ->

@@ -3,6 +3,8 @@ package io.github.rulecade.ui.home
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,13 +29,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.github.rulecade.Destination
 import io.github.rulecade.R
+import io.github.rulecade.catalog.Sign
 import io.github.rulecade.progress.Progress
 import io.github.rulecade.quiz.License
 import io.github.rulecade.quiz.QuestionBank
@@ -41,6 +49,9 @@ import io.github.rulecade.ui.component.COMPACT_WIDTH
 import io.github.rulecade.ui.component.PixelWordmark
 import io.github.rulecade.ui.component.RcButton
 import io.github.rulecade.ui.component.RcProgressBar
+import io.github.rulecade.ui.license.RoadSign
+import io.github.rulecade.ui.license.RoadSignImage
+import io.github.rulecade.ui.quiz.Chip
 import io.github.rulecade.ui.theme.Radius
 import io.github.rulecade.ui.theme.RulecadeTheme
 import io.github.rulecade.ui.theme.Sizes
@@ -66,6 +77,9 @@ fun courseSummaries(bank: QuestionBank, progress: Progress) = License.entries.ma
 }
 
 private const val START_CARD_WEIGHT = 1.25f
+private val RECENT_TILE = 112.dp
+private val RECENT_TILE_COMPACT = 64.dp
+private const val RECENT_SIGN_SHARE = 0.75f
 
 val License.label: Int
     get() = when (this) {
@@ -85,10 +99,26 @@ fun HomeScreen(
     onCourses: () -> Unit,
     onOpen: (Destination) -> Unit,
     onOpenLicense: (License) -> Unit,
+    recent: List<Sign>,
+    onOpenSign: (Sign) -> Unit,
+    onRecentShown: () -> Unit,
     modifier: Modifier = Modifier,
     wordmarkModifier: Modifier = Modifier
 ) {
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    // Once the player has seen the recent signs, the next one found on the road starts a new
+    // list. On the road Pleos covers the app while it stays resumed and focused, so seeing is
+    // a touch on home: the cover blocks touches.
+    val seen = if (recent.isEmpty()) {
+        Modifier
+    } else {
+        Modifier.pointerInput(recent) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                onRecentShown()
+            }
+        }
+    }
+    BoxWithConstraints(modifier.fillMaxSize().then(seen)) {
         val compact = maxWidth < COMPACT_WIDTH
         val padding = if (compact) {
             Modifier.padding(Spacing.extraLarge)
@@ -103,6 +133,8 @@ fun HomeScreen(
         val start = StartActions(
             notebookCount,
             courses.sumOf { it.total },
+            recent,
+            onOpenSign,
             onPractice,
             onRanked,
             onNotebook,
@@ -142,6 +174,8 @@ fun HomeScreen(
 private class StartActions(
     val notebookCount: Int,
     val questionCount: Int,
+    val recent: List<Sign>,
+    val onOpenSign: (Sign) -> Unit,
     val onPractice: () -> Unit,
     val onRanked: () -> Unit,
     val onNotebook: () -> Unit,
@@ -165,13 +199,17 @@ private fun StartCard(actions: StartActions, modifier: Modifier, compact: Boolea
     val colors = RulecadeTheme.colors
     val type = RulecadeTheme.typography
     Card(modifier, if (compact) Spacing.medium else Spacing.large) {
-        Text(stringResource(R.string.home_start_title), style = type.headlineSmall)
-        if (!compact) {
-            Text(
-                stringResource(R.string.home_start_body),
-                style = type.bodyLarge,
-                color = colors.textTertiary
-            )
+        if (actions.recent.isNotEmpty()) {
+            RecentSigns(actions.recent, actions.onOpenSign, compact)
+        } else {
+            Text(stringResource(R.string.home_start_title), style = type.headlineSmall)
+            if (!compact) {
+                Text(
+                    stringResource(R.string.home_start_body),
+                    style = type.bodyLarge,
+                    color = colors.textTertiary
+                )
+            }
         }
         val notebook = @Composable { linkModifier: Modifier ->
             RowLink(
@@ -222,6 +260,42 @@ private fun StartCard(actions: StartActions, modifier: Modifier, compact: Boolea
                 actions.onRanked,
                 Modifier.weight(1f)
             )
+        }
+    }
+}
+
+// Signs found on the road since home last showed them; each opens its catalog page.
+@Composable
+private fun RecentSigns(signs: List<Sign>, onOpen: (Sign) -> Unit, compact: Boolean) {
+    val colors = RulecadeTheme.colors
+    val type = RulecadeTheme.typography
+    val tile = if (compact) RECENT_TILE_COMPACT else RECENT_TILE
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        // A split window has the height of the title it replaces: one line, no chip.
+        if (compact) {
+            Text(
+                stringResource(R.string.home_recent_title_compact, signs.size),
+                style = type.titleSmall
+            )
+        } else {
+            Chip(stringResource(R.string.home_recent_chip), colors.accentSoft, colors.accent)
+            Text(stringResource(R.string.home_recent_title, signs.size), style = type.headlineSmall)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
+            signs.forEach { sign ->
+                val drawn = RoadSign.of(sign.number) ?: return@forEach
+                Box(
+                    Modifier
+                        .size(tile)
+                        .clip(RoundedCornerShape(Radius.button))
+                        .background(colors.surfaceTile)
+                        .clickable(role = Role.Button) { onOpen(sign) }
+                        .semantics { contentDescription = sign.name },
+                    contentAlignment = Alignment.Center
+                ) {
+                    RoadSignImage(drawn, Modifier.size(tile * RECENT_SIGN_SHARE))
+                }
+            }
         }
     }
 }

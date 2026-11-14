@@ -13,8 +13,11 @@ class ProgressHolder(private val store: ProgressStore, private val writer: Execu
 
     val progress: Progress get() = data.progress
 
+    // An unchanged progress is not written again.
     fun update(change: (Progress) -> Progress) {
-        val next = data.withProgress(change(data.progress))
+        val changed = change(data.progress)
+        if (changed == data.progress) return
+        val next = data.withProgress(changed)
         data = next
         writer.execute { store.save(next) }
     }

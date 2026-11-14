@@ -218,5 +218,6 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.pleos.vehicle)
+    implementation(libs.pleos.navi)
     testImplementation(libs.junit)
 }

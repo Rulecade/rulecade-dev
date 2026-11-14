@@ -149,6 +149,11 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                             },
                             onOpen = { destination = it },
                             onOpenLicense = { openLicense = it },
+                            recent = model.progress.progress.recentSigns.mapNotNull(
+                                model.catalog::sign
+                            ),
+                            onOpenSign = { openSign = it.id },
+                            onRecentShown = { model.progress.update { it.showRecent() } },
                             wordmarkModifier = Modifier.onGloballyPositioned {
                                 opening.target = it.positionInRoot()
                             }

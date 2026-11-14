@@ -36,7 +36,10 @@ data class Progress(
     val stats: Map<String, QuestionStats> = emptyMap(),
     val notebook: List<String> = emptyList(),
     val discoveredSigns: Set<String> = emptySet(),
-    val licenses: Map<License, String> = emptyMap()
+    val licenses: Map<License, String> = emptyMap(),
+    // Signs found on the road since home last showed them, in the order found.
+    val recentSigns: List<String> = emptyList(),
+    val recentShown: Boolean = false
 ) {
     fun isSolved(id: String) = (stats[id]?.rankedRight ?: 0) > 0
 
@@ -62,7 +65,17 @@ data class Progress(
 
     fun recordPractice(answer: Answer) = record(answer, ranked = false)
 
-    fun discover(sign: String) = copy(discoveredSigns = discoveredSigns + sign)
+    // A sign passed on the road. After home has shown the recent ones, the next find starts anew.
+    fun discover(sign: String): Progress {
+        val recent = if (recentShown) emptyList() else recentSigns
+        return copy(
+            discoveredSigns = discoveredSigns + sign,
+            recentSigns = if (sign in recent) recent else recent + sign,
+            recentShown = false
+        )
+    }
+
+    fun showRecent() = if (recentShown || recentSigns.isEmpty()) this else copy(recentShown = true)
 
     fun unawardedLicenses(bank: QuestionBank) = License.entries.filter { license ->
         val questions = bank.byLicense(license)
