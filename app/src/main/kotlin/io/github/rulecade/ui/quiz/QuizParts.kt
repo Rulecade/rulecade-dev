@@ -39,6 +39,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -59,6 +62,7 @@ import io.github.rulecade.ui.theme.Radius
 import io.github.rulecade.ui.theme.RulecadeTheme
 import io.github.rulecade.ui.theme.Sizes
 import io.github.rulecade.ui.theme.Spacing
+import kotlin.math.roundToInt
 
 // Pieces shared by the ranked (실전) and practice (연습) screens.
 
@@ -234,20 +238,25 @@ internal fun RoundScreen(
                     )
                 )
             }
-            // After an answer the feedback scrolls into view; the next button stays below it.
+            // After an answer the feedback scrolls into view, but never past the picked or the
+            // right choice; the next button stays below it.
             val scroll = rememberScrollState()
+            val marks = remember(item) { ScrollMarks() }
             LaunchedEffect(answer) {
                 if (answer == null) {
                     scroll.scrollTo(0)
                 } else {
                     withFrameNanos { }
-                    scroll.animateScrollTo(scroll.maxValue)
+                    scroll.animateScrollTo(
+                        marks.target(answer.choice, item.answer, scroll.maxValue)
+                    )
                 }
             }
             if (compact) {
                 // The prompt sits above the choices.
                 Column(
-                    Modifier.weight(1f).verticalScroll(scroll),
+                    Modifier.weight(1f).onSizeChanged { marks.viewport = it.height }
+                        .verticalScroll(scroll),
                     verticalArrangement = Arrangement.spacedBy(Spacing.small)
                 ) {
                     Card(Modifier.fillMaxWidth()) {
@@ -256,8 +265,8 @@ internal fun RoundScreen(
                         }
                         Text(item.question.prompt, style = type.headlineSmall)
                     }
-                    Choices(item, answer, onChoose)
-                    if (answer != null) Feedback(round, answer, details)
+                    Choices(item, answer, onChoose, marks)
+                    if (answer != null) Feedback(round, answer, details, marks)
                 }
                 if (answer != null) NextButton(round, onNext, onLeave)
             } else {
@@ -278,11 +287,12 @@ internal fun RoundScreen(
                         verticalArrangement = Arrangement.spacedBy(Spacing.small)
                     ) {
                         Column(
-                            Modifier.weight(1f).verticalScroll(scroll),
+                            Modifier.weight(1f).onSizeChanged { marks.viewport = it.height }
+                                .verticalScroll(scroll),
                             verticalArrangement = Arrangement.spacedBy(Spacing.small)
                         ) {
-                            Choices(item, answer, onChoose)
-                            if (answer != null) Feedback(round, answer, details)
+                            Choices(item, answer, onChoose, marks)
+                            if (answer != null) Feedback(round, answer, details, marks)
                         }
                         if (answer != null) NextButton(round, onNext, onLeave)
                     }
@@ -293,8 +303,21 @@ internal fun RoundScreen(
     }
 }
 
+// Where the choices and the feedback sit in the scrolled column, in pixels from its top.
+private class ScrollMarks {
+    val choiceTops = mutableMapOf<Int, Int>()
+    var feedbackBottom = 0
+    var viewport = 0
+
+    // Far enough to show the whole feedback, but the picked and the right choice stay in view.
+    fun target(picked: Int, right: Int, max: Int): Int {
+        val keep = minOf(choiceTops[picked] ?: 0, choiceTops[right] ?: 0)
+        return (feedbackBottom - viewport).coerceIn(0, minOf(keep, max))
+    }
+}
+
 @Composable
-private fun Choices(item: QuizItem, answer: Answer?, onChoose: (Int) -> Unit) {
+private fun Choices(item: QuizItem, answer: Answer?, onChoose: (Int) -> Unit, marks: ScrollMarks) {
     item.choices.forEachIndexed { index, text ->
         val state = when {
             answer == null -> ChoiceState.Open
@@ -302,18 +325,25 @@ private fun Choices(item: QuizItem, answer: Answer?, onChoose: (Int) -> Unit) {
             index == answer.choice -> ChoiceState.Wrong
             else -> ChoiceState.Dim
         }
-        Choice(index + 1, text, state) { onChoose(index) }
+        Choice(
+            index + 1,
+            text,
+            state,
+            Modifier.onPlaced { marks.choiceTops[index] = it.positionInParent().y.roundToInt() }
+        ) { onChoose(index) }
     }
 }
 
 @Composable
-private fun Feedback(round: QuizRound, answer: Answer, details: Boolean) {
+private fun Feedback(round: QuizRound, answer: Answer, details: Boolean, marks: ScrollMarks) {
     val colors = RulecadeTheme.colors
     val type = RulecadeTheme.typography
     val right = answer.correct
     val question = round.item.question
     Card(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().onPlaced {
+            marks.feedbackBottom = (it.positionInParent().y + it.size.height).roundToInt()
+        },
         background = if (right) colors.accentSoft else colors.wrongSoft
     ) {
         Text(
@@ -352,7 +382,13 @@ private fun NextButton(round: QuizRound, onNext: () -> Unit, onLeave: () -> Unit
 private enum class ChoiceState { Open, Right, Wrong, Dim }
 
 @Composable
-private fun Choice(number: Int, text: String, state: ChoiceState, onClick: () -> Unit) {
+private fun Choice(
+    number: Int,
+    text: String,
+    state: ChoiceState,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
     val colors = RulecadeTheme.colors
     val shape = RoundedCornerShape(Radius.button)
     val (background, line, badge, onBadge) = when (state) {
@@ -366,7 +402,7 @@ private fun Choice(number: Int, text: String, state: ChoiceState, onClick: () ->
         else -> listOf(colors.buttonBasicEnabled, null, colors.surfaceAccent, colors.textPrimary)
     }
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = CHOICE_MIN_HEIGHT)
             .alpha(if (state == ChoiceState.Dim) DIM_ALPHA else 1f)
