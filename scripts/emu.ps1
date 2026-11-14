@@ -1,7 +1,7 @@
 # Runs the Pleos Connect emulator outside Android Studio (Windows).
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('start', 'wait', 'stop', 'status', 'console', 'launch', 'run', 'theme', 'anim', 'drive', 'park', 'seat', 'navi', 'shot')]
+    [ValidateSet('start', 'wait', 'stop', 'status', 'console', 'launch', 'run', 'theme', 'anim', 'drive', 'park', 'seat', 'charge', 'navi', 'shot')]
     [string]$Command,
     [Parameter(Position = 1)]
     [string]$Value
@@ -121,6 +121,16 @@ switch ($Command) {
         Invoke-WebRequest -UseBasicParsing -Method Put -TimeoutSec 5 "$url/vehicle/seat?kind=occupied&area=passenger&value=$occupied" | Out-Null
         Write-Host "Passenger seat occupied: $occupied"
     }
+    'charge' {
+        # EV charging through the Virtual Console: on starts charging, off stops it. While the
+        # car charges, home offers a ten-minute round.
+        & $Adb forward "tcp:$ConsolePort" tcp:8088 | Out-Null
+        $url = "http://127.0.0.1:$ConsolePort"
+        $on = if ($Value -eq 'off') { 'false' } else { 'true' }
+        Invoke-WebRequest -UseBasicParsing -Method Post -TimeoutSec 5 "$url/browser/session?client=emu" | Out-Null
+        Invoke-WebRequest -UseBasicParsing -Method Put -TimeoutSec 5 "$url/vehicle/ev-battery?field=charge_switch&value=$on" | Out-Null
+        Write-Host "Charging: $on"
+    }
     'navi' {
         # Debug builds only: replays a short drive's navigation events (school zone, no-parking
         # zone, speed limit, roundabout) into the running app, which finds their signs.
@@ -143,7 +153,7 @@ switch ($Command) {
         Write-Host "Saved $out"
     }
     default {
-        Write-Host 'usage: scripts\emu.cmd {start|wait|stop|status|console|launch|run|theme|anim|drive|park|seat|navi|shot}'
+        Write-Host 'usage: scripts\emu.cmd {start|wait|stop|status|console|launch|run|theme|anim|drive|park|seat|charge|navi|shot}'
         exit 1
     }
 }

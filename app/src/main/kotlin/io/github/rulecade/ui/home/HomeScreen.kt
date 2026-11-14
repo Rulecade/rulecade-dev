@@ -49,9 +49,11 @@ import io.github.rulecade.quiz.QuestionBank
 import io.github.rulecade.ui.component.COMPACT_WIDTH
 import io.github.rulecade.ui.component.PixelWordmark
 import io.github.rulecade.ui.component.RcButton
+import io.github.rulecade.ui.component.RcButtonStyle
 import io.github.rulecade.ui.component.RcProgressBar
 import io.github.rulecade.ui.license.RoadSign
 import io.github.rulecade.ui.license.RoadSignImage
+import io.github.rulecade.ui.quiz.CHARGING_COUNT
 import io.github.rulecade.ui.quiz.Chip
 import io.github.rulecade.ui.theme.Radius
 import io.github.rulecade.ui.theme.RulecadeTheme
@@ -106,13 +108,17 @@ fun HomeScreen(
     onRecentShown: () -> Unit,
     profileName: String,
     onProfiles: () -> Unit,
+    charging: Boolean,
+    onCharging: () -> Unit,
     modifier: Modifier = Modifier,
     wordmarkModifier: Modifier = Modifier
 ) {
     // Once the player has seen the recent signs, the next one found on the road starts a new
     // list. On the road Pleos covers the app while it stays resumed and focused, so seeing is
-    // a touch on home: the cover blocks touches.
-    val seen = if (recent.isEmpty()) {
+    // a touch on home: the cover blocks touches. While charging the card offers the ten-minute
+    // round instead, so the signs are not shown and not seen.
+    val showRecent = recent.isNotEmpty() && !charging
+    val seen = if (!showRecent) {
         Modifier
     } else {
         Modifier.pointerInput(recent) {
@@ -137,7 +143,9 @@ fun HomeScreen(
         val start = StartActions(
             notebookCount,
             courses.sumOf { it.total },
-            recent,
+            if (showRecent) recent else emptyList(),
+            charging,
+            onCharging,
             onOpenSign,
             onPractice,
             onRanked,
@@ -181,6 +189,8 @@ private class StartActions(
     val notebookCount: Int,
     val questionCount: Int,
     val recent: List<Sign>,
+    val charging: Boolean,
+    val onCharging: () -> Unit,
     val onOpenSign: (Sign) -> Unit,
     val onPractice: () -> Unit,
     val onRanked: () -> Unit,
@@ -199,22 +209,35 @@ private fun Card(modifier: Modifier, spacing: Dp, content: @Composable ColumnSco
     )
 
 // Practice (연습) and ranked play (실전) side by side, told apart by icon and caption. A split
-// window drops the round length and puts the two links in one row.
+// window drops the round length and puts the two links in one row. While the car charges, the
+// card leads with the ten-minute round.
 @Composable
 private fun StartCard(actions: StartActions, modifier: Modifier, compact: Boolean = false) {
     val colors = RulecadeTheme.colors
     val type = RulecadeTheme.typography
     Card(modifier, if (compact) Spacing.medium else Spacing.large) {
-        if (actions.recent.isNotEmpty()) {
-            RecentSigns(actions.recent, actions.onOpenSign, compact)
-        } else {
-            Text(stringResource(R.string.home_start_title), style = type.headlineSmall)
-            if (!compact) {
-                Text(
-                    stringResource(R.string.home_start_body),
-                    style = type.bodyLarge,
-                    color = colors.textTertiary
-                )
+        when {
+            actions.charging -> {
+                Text(stringResource(R.string.home_charging_title), style = type.headlineSmall)
+                if (!compact) {
+                    Text(
+                        stringResource(R.string.home_charging_body, CHARGING_COUNT),
+                        style = type.bodyLarge,
+                        color = colors.textTertiary
+                    )
+                }
+                ChargingButton(actions.onCharging)
+            }
+            actions.recent.isNotEmpty() -> RecentSigns(actions.recent, actions.onOpenSign, compact)
+            else -> {
+                Text(stringResource(R.string.home_start_title), style = type.headlineSmall)
+                if (!compact) {
+                    Text(
+                        stringResource(R.string.home_start_body),
+                        style = type.bodyLarge,
+                        color = colors.textTertiary
+                    )
+                }
             }
         }
         val notebook = @Composable { linkModifier: Modifier ->
@@ -237,10 +260,14 @@ private fun StartCard(actions: StartActions, modifier: Modifier, compact: Boolea
                 showIcon = !compact
             )
         }
+        // A split window has no room for the links beside the charging round; they come back
+        // when charging ends or the window widens.
         if (compact) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                notebook(Modifier.weight(1f))
-                courses(Modifier.weight(1f))
+            if (!actions.charging) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
+                    notebook(Modifier.weight(1f))
+                    courses(Modifier.weight(1f))
+                }
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
@@ -269,6 +296,27 @@ private fun StartCard(actions: StartActions, modifier: Modifier, compact: Boolea
         }
     }
 }
+
+// The card's main action while the car charges: a ten-minute practice round, kept like any
+// practice so leaving when charging ends loses nothing.
+@Composable
+private fun ChargingButton(onClick: () -> Unit) =
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        RcButton(
+            text = stringResource(R.string.home_charging_start),
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            style = RcButtonStyle.Accent,
+            large = true,
+            icon = R.drawable.ic_bolt
+        )
+        Text(
+            stringResource(R.string.practice_sub),
+            modifier = Modifier.padding(top = Spacing.extraSmall),
+            style = RulecadeTheme.typography.bodyMedium,
+            color = RulecadeTheme.colors.textTertiary
+        )
+    }
 
 // Who is playing; opens the profile picker.
 @Composable

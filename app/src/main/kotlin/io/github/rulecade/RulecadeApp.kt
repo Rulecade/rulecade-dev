@@ -167,6 +167,11 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                             onRecentShown = { model.progress.update { it.showRecent() } },
                             profileName = owner,
                             onProfiles = { askProfile = true },
+                            charging = model.charging,
+                            onCharging = {
+                                practice.startCharging()
+                                destination = Destination.Practice
+                            },
                             wordmarkModifier = Modifier.onGloballyPositioned {
                                 opening.target = it.positionInRoot()
                             }

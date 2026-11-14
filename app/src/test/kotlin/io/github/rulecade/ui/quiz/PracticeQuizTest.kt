@@ -66,6 +66,20 @@ class PracticeQuizTest {
     }
 
     @Test
+    fun chargingRoundsTakeFifteenMixedQuestionsAndReplayAnew() {
+        // Fifteen, or every question of a smaller bank.
+        val count = minOf(CHARGING_COUNT, bank.questions.size)
+        practice.startCharging()
+        assertEquals(count, practice.round!!.total)
+        assertEquals(PracticeSet.Charging, practice.round!!.set)
+        assertFalse(practice.fromList)
+        repeat(count) { practice.answer(right = true) }
+        assertTrue(practice.again())
+        assertEquals(PracticeSet.Charging, practice.round!!.set)
+        assertEquals(count, practice.round!!.total)
+    }
+
+    @Test
     fun everyAnswerIsSavedAtOnceAndNeverCountsTowardLicenses() {
         practice.startCourse(License.City)
         val first = practice.answer(right = false)
