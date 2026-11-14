@@ -1,5 +1,6 @@
 package io.github.rulecade.quiz
 
+import io.github.rulecade.ui.license.RoadSign
 import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
@@ -96,11 +97,37 @@ class QuestionContentTest {
         }
     }
 
+    // An intersection picture: the player's car comes from the bottom and is the only one with a
+    // drawn way through, no two cars share a spot, and the signal and sign can be drawn.
+    @Test
+    fun crossingsAreDrawable() {
+        val crossings = bank.questions.mapNotNull { q -> q.crossing?.let { q to it } }
+        assertTrue("no intersection pictures", crossings.isNotEmpty())
+        crossings.forEach { (q, crossing) ->
+            val id = q.id
+            assertTrue("$id has two pictures", q.scene == null)
+            val subjects = crossing.cars.filter { it.subject }
+            assertEquals("$id subject", 1, subjects.size)
+            assertEquals("$id subject road", Arm.South, subjects.single().from)
+            assertTrue("$id turn", crossing.cars.all { it.subject || it.turn == null })
+            val spots = crossing.cars.map { it.from to it.at }
+            assertEquals("$id cars overlap", spots.size, spots.toSet().size)
+            crossing.signal?.let {
+                assertTrue("$id lamps", it.lamps in Signal.LAMP_COUNTS)
+                assertTrue("$id arrow", it.lit != Lamp.Arrow || it.lamps == 4)
+            }
+            crossing.sign?.let { assertTrue("$id sign $it", RoadSign.of(it) != null) }
+        }
+    }
+
     @Test
     fun pictureAndTextQuestionsMixInACourse() {
         val highway = bank.byLicense(License.Highway)
         assertTrue(highway.any { it.scene != null })
         assertTrue(highway.any { it.scene == null })
+        val intersection = bank.byLicense(License.Intersection)
+        assertTrue(intersection.any { it.crossing != null })
+        assertTrue(intersection.any { it.crossing == null })
     }
 
     private companion object {

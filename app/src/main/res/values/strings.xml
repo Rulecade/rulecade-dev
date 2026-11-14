@@ -85,6 +85,7 @@
     <string name="practice_result_note">연습은 라이선스에 반영되지 않아요.</string>
     <string name="scene_lane">%1$d차로</string>
     <string name="scene_description">편도 %1$d차로 고속도로 그림</string>
+    <string name="crossing_description">교차로 그림</string>
     <string name="library_tab_penalty">범칙금·벌점</string>
     <string name="library_checked">법령 확인 %1$s</string>
     <string name="library_changes">최근 바뀐 법</string>

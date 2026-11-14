@@ -263,6 +263,9 @@ internal fun RoundScreen(
                         item.question.scene?.let {
                             RoadScene(it, Modifier.fillMaxWidth().height(SCENE_COMPACT_HEIGHT))
                         }
+                        item.question.crossing?.let {
+                            CrossingScene(it, Modifier.fillMaxWidth().height(SCENE_COMPACT_HEIGHT))
+                        }
                         Text(item.question.prompt, style = type.headlineSmall)
                     }
                     Choices(item, answer, onChoose, marks)
@@ -277,6 +280,9 @@ internal fun RoundScreen(
                     Card(Modifier.weight(PROMPT_WEIGHT).fillMaxHeight()) {
                         item.question.scene?.let {
                             RoadScene(it, Modifier.fillMaxWidth().height(SCENE_HEIGHT))
+                        }
+                        item.question.crossing?.let {
+                            CrossingScene(it, Modifier.fillMaxWidth().height(SCENE_HEIGHT))
                         }
                         Spacer(Modifier.weight(1f))
                         Text(item.question.prompt, style = type.headlineSmall)
