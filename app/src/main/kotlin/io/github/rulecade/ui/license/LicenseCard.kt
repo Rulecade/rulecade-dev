@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.rulecade.R
+import io.github.rulecade.catalog.Grade
 import io.github.rulecade.quiz.License
 import io.github.rulecade.ui.component.PixelWordmark
 import io.github.rulecade.ui.home.label
@@ -50,6 +51,14 @@ private val SHIELD_HEIGHT = 194.dp
 private val ROAD_CELL = 12.dp
 private const val ROAD_ROWS = 5
 private const val MUTED = 0.64f
+private val SIGN_TILE = 72.dp
+private val SIGN_TILE_RADIUS = 18.dp
+private val SIGN_TILE_LINE = 3.dp
+private val SIGN_SIZE = 52.dp
+private const val SIGN_TILE_FILL = 0.06f
+
+// A sign on the license card with its grade when the card is drawn.
+data class CardSign(val sign: RoadSign, val grade: Grade)
 
 // Shrinks the card to [width], keeping its proportions; it never grows past its own size.
 fun Modifier.fitCardWidth(width: Dp): Modifier = layout { measurable, _ ->
@@ -68,7 +77,12 @@ fun Modifier.fitCardWidth(width: Dp): Modifier = layout { measurable, _ ->
 
 // The share image. It looks the same in day and night and never animates by itself.
 @Composable
-fun LicenseCard(license: License, earned: String, modifier: Modifier = Modifier) {
+fun LicenseCard(
+    license: License,
+    earned: String,
+    signs: List<CardSign>,
+    modifier: Modifier = Modifier
+) {
     val type = RulecadeTheme.typography
     val accent = StaticColors.cardAccent
     val shape = RoundedCornerShape(CARD_RADIUS)
@@ -134,6 +148,7 @@ fun LicenseCard(license: License, earned: String, modifier: Modifier = Modifier)
                     )
                 }
             }
+            SignRow(signs)
         }
         PixelRoad(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(ROAD_CELL * ROAD_ROWS)
@@ -171,6 +186,30 @@ private fun Shield(license: License) {
                 .offset(SHIELD_WIDTH * (40f / 200f), SHIELD_HEIGHT * (52f / 220f))
                 .size(SHIELD_WIDTH * (120f / 200f))
         )
+    }
+}
+
+// The course's signs, outlined gold when collected and in the accent when mastered.
+@Composable
+private fun SignRow(signs: List<CardSign>) {
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        signs.forEach { (sign, grade) ->
+            val shape = RoundedCornerShape(SIGN_TILE_RADIUS)
+            val line = when (grade) {
+                Grade.Mastered -> StaticColors.cardAccent
+                Grade.Collected -> StaticColors.cardGold
+                Grade.Uncollected -> Color.Transparent
+            }
+            Box(
+                Modifier
+                    .size(SIGN_TILE)
+                    .background(Color.White.copy(alpha = SIGN_TILE_FILL), shape)
+                    .border(SIGN_TILE_LINE, line, shape),
+                contentAlignment = Alignment.Center
+            ) {
+                RoadSignImage(sign, Modifier.size(SIGN_SIZE))
+            }
+        }
     }
 }
 

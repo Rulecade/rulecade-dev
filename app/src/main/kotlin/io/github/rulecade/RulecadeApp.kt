@@ -28,7 +28,9 @@ import io.github.rulecade.ui.home.courseSummaries
 import io.github.rulecade.ui.library.LibraryScreen
 import io.github.rulecade.ui.library.LocalLibraryLink
 import io.github.rulecade.ui.library.TopicScreen
+import io.github.rulecade.ui.license.CardSign
 import io.github.rulecade.ui.license.LicenseCardScreen
+import io.github.rulecade.ui.license.RoadSign
 import io.github.rulecade.ui.license.earnedText
 import io.github.rulecade.ui.opening.OpeningOverlay
 import io.github.rulecade.ui.opening.OpeningState
@@ -46,6 +48,11 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
     BackHandler(enabled = destination != Destination.Home, onBack = goHome)
     LaunchedEffect(opening) { opening.play() }
     val courses = courseSummaries(model.bank, model.progress.progress)
+    val cardSigns: (License) -> List<CardSign> = { license ->
+        model.catalog.signsFor(license, model.bank).mapNotNull { s ->
+            RoadSign.of(s.number)?.let { CardSign(it, model.progress.progress.grade(s)) }
+        }
+    }
     val practice = model.practiceQuiz
     var openLicense by rememberSaveable { mutableStateOf<License?>(null) }
     val shown = openLicense
@@ -70,6 +77,7 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                     LicenseCardScreen(
                         license = shown,
                         earned = earnedText(earned),
+                        signs = cardSigns(shown),
                         solvedTotal = model.bank.byLicense(shown).size,
                         onClose = { openLicense = null }
                     )
@@ -132,6 +140,7 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                         Destination.Quiz -> RankedQuizScreen(
                             model.rankedQuiz,
                             courses,
+                            cardSigns,
                             goHome
                         ) { answers ->
                             practice.startMissed(answers)

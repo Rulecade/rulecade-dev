@@ -1,6 +1,8 @@
 package io.github.rulecade.catalog
 
 import io.github.rulecade.progress.Progress
+import io.github.rulecade.quiz.License
+import io.github.rulecade.quiz.QuestionBank
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -50,6 +52,10 @@ data class Catalog(val version: Int, val checked: String, val signs: List<Sign>)
     fun byCategory(category: SignCategory) = signs.filter { it.category == category }
 
     fun sign(id: String) = signs.firstOrNull { it.id == id }
+
+    // The signs a license card shows: those linked to that course's questions, in catalog order.
+    fun signsFor(license: License, bank: QuestionBank) =
+        signs.filter { sign -> sign.questions.any { bank.byId(it)?.license == license } }
 
     companion object {
         const val ASSET_PATH = "content/signs.json"
