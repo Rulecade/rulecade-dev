@@ -91,6 +91,7 @@ private fun animationScale(): Float {
 fun LicenseAwardScreen(
     license: License,
     earned: String,
+    signs: List<CardSign>,
     stats: AwardStats,
     onResult: () -> Unit,
     onHome: () -> Unit
@@ -175,7 +176,7 @@ fun LicenseAwardScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 val width = minOf(cardWidth, COMPACT_CARD_MAX_WIDTH)
-                LicenseCard(license, earned, Modifier.fitCardWidth(width).then(cardIn))
+                LicenseCard(license, earned, signs, Modifier.fitCardWidth(width).then(cardIn))
                 AwardText(license, stats, onResult, onHome, Modifier.fillMaxWidth().then(textIn))
             }
         } else {
@@ -189,7 +190,7 @@ fun LicenseAwardScreen(
                 horizontalArrangement = Arrangement.spacedBy(64.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                LicenseCard(license, earned, cardIn)
+                LicenseCard(license, earned, signs, cardIn)
                 AwardText(license, stats, onResult, onHome, Modifier.weight(1f).then(textIn))
             }
         }
@@ -356,7 +357,13 @@ private fun DrawScope.drawFrame(
 
 // Reopened from home; the same card, without fireworks.
 @Composable
-fun LicenseCardScreen(license: License, earned: String, solvedTotal: Int, onClose: () -> Unit) {
+fun LicenseCardScreen(
+    license: License,
+    earned: String,
+    signs: List<CardSign>,
+    solvedTotal: Int,
+    onClose: () -> Unit
+) {
     val colors = RulecadeTheme.colors
     val type = RulecadeTheme.typography
     BackHandler(onBack = onClose)
@@ -400,6 +407,7 @@ fun LicenseCardScreen(license: License, earned: String, solvedTotal: Int, onClos
                     LicenseCard(
                         license,
                         earned,
+                        signs,
                         Modifier.fitCardWidth(cardWidth)
                     )
                     CardText(license, earned, solvedTotal, onClose, compact = true)
@@ -410,7 +418,7 @@ fun LicenseCardScreen(license: License, earned: String, solvedTotal: Int, onClos
                     horizontalArrangement = Arrangement.spacedBy(64.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    LicenseCard(license, earned)
+                    LicenseCard(license, earned, signs)
                     Column(Modifier.weight(1f)) {
                         CardText(license, earned, solvedTotal, onClose, compact = false)
                     }

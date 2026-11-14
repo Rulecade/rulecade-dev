@@ -35,6 +35,7 @@ import io.github.rulecade.ui.component.RcProgressBar
 import io.github.rulecade.ui.home.CourseSummary
 import io.github.rulecade.ui.home.label
 import io.github.rulecade.ui.license.AwardStats
+import io.github.rulecade.ui.license.CardSign
 import io.github.rulecade.ui.license.LicenseAwardScreen
 import io.github.rulecade.ui.license.earnedText
 import io.github.rulecade.ui.theme.RulecadeTheme
@@ -47,16 +48,25 @@ private val ACTION_MIN_WIDTH = 220.dp
 fun RankedQuizScreen(
     quiz: RankedQuiz,
     courses: List<CourseSummary>,
+    cardSigns: (License) -> List<CardSign>,
     onHome: () -> Unit,
     onPracticeMissed: (List<Answer>) -> Unit
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
-    RankedQuizContent(quiz, courses, onHome, onPracticeMissed, compact = maxWidth < COMPACT_WIDTH)
+    RankedQuizContent(
+        quiz,
+        courses,
+        cardSigns,
+        onHome,
+        onPracticeMissed,
+        compact = maxWidth < COMPACT_WIDTH
+    )
 }
 
 @Composable
 private fun RankedQuizContent(
     quiz: RankedQuiz,
     courses: List<CourseSummary>,
+    cardSigns: (License) -> List<CardSign>,
     onHome: () -> Unit,
     onPracticeMissed: (List<Answer>) -> Unit,
     compact: Boolean
@@ -92,6 +102,7 @@ private fun RankedQuizContent(
         award != null && result != null && earned != null -> LicenseAwardScreen(
             license = award,
             earned = earnedText(earned),
+            signs = cardSigns(award),
             stats = AwardStats(
                 solved = result.solvedAfter,
                 total = result.total,

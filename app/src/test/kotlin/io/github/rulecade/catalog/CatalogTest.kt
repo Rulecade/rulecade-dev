@@ -2,6 +2,7 @@ package io.github.rulecade.catalog
 
 import io.github.rulecade.progress.Progress
 import io.github.rulecade.progress.QuestionStats
+import io.github.rulecade.quiz.License
 import io.github.rulecade.quiz.QuestionBank
 import io.github.rulecade.ui.license.RoadSign
 import java.io.File
@@ -77,6 +78,27 @@ class CatalogTest {
             ).grade(sign)
         )
         assertEquals(1, progress("b" to QuestionStats(rankedRight = 1)).solvedCount(sign))
+    }
+
+    // Every license card shows three signs, all linked to that course's questions.
+    @Test
+    fun eachLicenseCardShowsItsCourseSigns() {
+        val expected = mapOf(
+            License.Highway to listOf(217, 224, 225),
+            License.Intersection to listOf(109, 132, 329),
+            License.SchoolZone to listOf(132, 133, 218),
+            License.City to listOf(218, 219, 224)
+        )
+        License.entries.forEach { license ->
+            val signs = catalog.signsFor(license, bank)
+            assertEquals("$license", expected[license], signs.map { it.number })
+            signs.forEach { s ->
+                assertTrue(
+                    "${s.id} for $license",
+                    s.questions.any { bank.byId(it)?.license == license }
+                )
+            }
+        }
     }
 
     // With a single linked question, solving it masters the sign at once.
