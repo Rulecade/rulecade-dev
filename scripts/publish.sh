@@ -34,13 +34,20 @@ for f in "$work"/README*.md; do sed -i.bak '/<!-- dev -->/,/<!-- \/dev -->/d' "$
 mkdir -p "$work/apk"
 gh release download "$tag" -R "$dev" -p '*.apk' -O "$work/$apk"
 
-if grep -rIinE -f "$patterns" --exclude-dir=.git "$work"; then echo "Personal data found. Aborting."; exit 1; fi
-emails=$(grep -rIhoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' --exclude-dir=.git "$work" | grep -vx 'rulecade@users.noreply.github.com' || true)
+# Korean patterns need a UTF-8 locale. grep exits 1 when nothing matches; any other status aborts.
+status=0; LC_ALL=C.UTF-8 grep -rIinE -f "$patterns" --exclude-dir=.git "$work" || status=$?
+[ "$status" = 1 ] || { echo "Personal data found or the check failed ($status). Aborting."; exit 1; }
+status=0
+found=$(LC_ALL=C.UTF-8 grep -rIhoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' --exclude-dir=.git "$work") || status=$?
+[ "$status" -le 1 ] || { echo "Email check failed ($status). Aborting."; exit 1; }
+emails=$(printf '%s\n' "$found" | grep -vx -e 'rulecade@users.noreply.github.com' -e '' || true)
 [ -z "$emails" ] || { echo "Unexpected emails:"; echo "$emails"; exit 1; }
-signer=$(ls "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/build-tools/*/apksigner 2>/dev/null | tail -n 1 || true)
-if [ -n "$signer" ] && ! "$signer" verify --print-certs "$work/$apk" | grep -q 'certificate DN: CN=Rulecade$'; then
-  echo "APK is not signed by CN=Rulecade"; exit 1
-fi
+sdk=${ANDROID_HOME:-$HOME/Library/Android/sdk}
+if command -v cygpath >/dev/null; then sdk=$(cygpath -u "$sdk"); fi
+signer=$(ls "$sdk"/build-tools/*/apksigner "$sdk"/build-tools/*/apksigner.bat 2>/dev/null | tail -n 1 || true)
+[ -n "$signer" ] || { echo "No apksigner in $sdk/build-tools. Aborting."; exit 1; }
+"$signer" verify --print-certs "$work/$apk" | tr -d '\r' | grep 'certificate DN: CN=Rulecade$' >/dev/null ||
+  { echo "APK is not signed by CN=Rulecade"; exit 1; }
 
 git -C "$work" add -A
 git -C "$work" "${identity[@]}" commit -q -m "Rulecade $tag"
