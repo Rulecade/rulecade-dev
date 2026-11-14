@@ -15,6 +15,7 @@ import io.github.rulecade.progress.ProgressStore
 import io.github.rulecade.quiz.QuestionBank
 import io.github.rulecade.ui.quiz.PracticeQuiz
 import io.github.rulecade.ui.quiz.RankedQuiz
+import io.github.rulecade.vehicle.ChargeWatcher
 import io.github.rulecade.vehicle.SeatWatcher
 import java.io.File
 import java.util.concurrent.Executors
@@ -60,8 +61,15 @@ class RulecadeModel(app: Application) : AndroidViewModel(app) {
         main.post { passenger = seated }
     }.also { it.start() }
 
+    // While the car charges, home offers a ten-minute round.
+    var charging by mutableStateOf(false)
+        private set
+
+    private val charge = ChargeWatcher(app) { charging = it }.also { it.start() }
+
     // Queued saves still run after shutdown.
     override fun onCleared() {
+        charge.stop()
         seat.stop()
         navi.stop()
         writer.shutdown()

@@ -118,6 +118,17 @@ case "${1:-}" in
     curl -fsS -m 5 -X PUT "$url/vehicle/seat?kind=occupied&area=passenger&value=$value" -o /dev/null
     echo "Passenger seat occupied: $value"
     ;;
+  charge)
+    # EV charging through the Virtual Console: on starts charging, off stops it. While the car
+    # charges, home offers a ten-minute round.
+    "$ADB" forward "tcp:$CONSOLE_PORT" tcp:8088 >/dev/null
+    url="http://127.0.0.1:$CONSOLE_PORT"
+    value=false
+    [ "${2:-on}" = on ] && value=true
+    curl -fsS -m 5 -X POST "$url/browser/session?client=emu" -o /dev/null
+    curl -fsS -m 5 -X PUT "$url/vehicle/ev-battery?field=charge_switch&value=$value" -o /dev/null
+    echo "Charging: $value"
+    ;;
   navi)
     # Debug builds only: replays a short drive's navigation events (school zone, no-parking
     # zone, speed limit, roundabout) into the running app, which finds their signs.
@@ -139,6 +150,6 @@ case "${1:-}" in
     echo "Saved $out"
     ;;
   *)
-    echo "usage: $0 {start|wait|stop|status|console|launch|run|theme|anim|drive|park|seat|navi|shot}"; exit 1
+    echo "usage: $0 {start|wait|stop|status|console|launch|run|theme|anim|drive|park|seat|charge|navi|shot}"; exit 1
     ;;
 esac

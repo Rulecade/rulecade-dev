@@ -116,6 +116,7 @@ fun PracticeScreen(
 @Composable
 private fun setName(set: PracticeSet) = when (set) {
     PracticeSet.Mixed -> stringResource(R.string.practice_set_mixed)
+    PracticeSet.Charging -> stringResource(R.string.practice_set_charging)
     PracticeSet.Notebook -> stringResource(R.string.home_notebook)
     PracticeSet.Missed -> stringResource(R.string.practice_set_missed)
     is PracticeSet.Course -> stringResource(set.license.label)

@@ -5,6 +5,8 @@
     <uses-permission android:name="pleos.car.permission.NAVI_ROUTE" />
     <!-- Vehicle SDK: whether someone sits in the passenger seat, to offer them a profile. -->
     <uses-permission android:name="pleos.car.permission.CAR_SEATS" />
+    <!-- Vehicle SDK: whether the car is charging, to offer a longer round. -->
+    <uses-permission android:name="pleos.car.permission.CAR_ENERGY" />
 
     <application
         android:allowBackup="false"

@@ -11,9 +11,15 @@ import io.github.rulecade.quiz.QuestionBank
 import io.github.rulecade.quiz.QuizSession
 import kotlin.random.Random
 
+// About ten minutes of questions, at about three minutes a round of five.
+const val CHARGING_COUNT = 15
+
 // What a practice round is made of; it also names the round.
 sealed interface PracticeSet {
     data object Mixed : PracticeSet
+
+    // A longer mixed round, offered while the car is charging.
+    data object Charging : PracticeSet
 
     data object Notebook : PracticeSet
 
@@ -70,6 +76,12 @@ class PracticeQuiz(
         false
     )
 
+    fun startCharging() = start(
+        PracticeSet.Charging,
+        bank.questions.shuffled(random).take(CHARGING_COUNT),
+        false
+    )
+
     fun startNotebook() = start(PracticeSet.Notebook, notebook, true)
 
     fun startCourse(license: License) =
@@ -90,6 +102,7 @@ class PracticeQuiz(
         val last = result ?: return false
         return when (last.set) {
             PracticeSet.Mixed -> startMixed()
+            PracticeSet.Charging -> startCharging()
             PracticeSet.Notebook -> startNotebook()
             else -> start(last.set, last.questions, fromList)
         }

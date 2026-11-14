@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -106,6 +107,8 @@ fun HomeScreen(
     onRecentShown: () -> Unit,
     profileName: String,
     onProfiles: () -> Unit,
+    charging: Boolean,
+    onCharging: () -> Unit,
     modifier: Modifier = Modifier,
     wordmarkModifier: Modifier = Modifier
 ) {
@@ -158,6 +161,10 @@ fun HomeScreen(
             ) {
                 PixelWordmark(wordmarkModifier)
                 Spacer(Modifier.weight(1f))
+                if (charging) {
+                    ChargingChip(onCharging, compact)
+                    Spacer(Modifier.width(Spacing.small))
+                }
                 ProfileChip(profileName, onProfiles)
             }
             if (compact) {
@@ -267,6 +274,35 @@ private fun StartCard(actions: StartActions, modifier: Modifier, compact: Boolea
                 Modifier.weight(1f)
             )
         }
+    }
+}
+
+// Shown while the car charges; starts a ten-minute practice round. A split window keeps only
+// the round's name beside the bolt, so a long profile name still fits.
+@Composable
+private fun ChargingChip(onClick: () -> Unit, compact: Boolean) {
+    val colors = RulecadeTheme.colors
+    Row(
+        Modifier
+            .height(Sizes.touchMinimum)
+            .clip(RoundedCornerShape(Radius.button))
+            .background(colors.accentSoft)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = Spacing.medium),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.extraSmall)
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_bolt),
+            contentDescription = null,
+            modifier = Modifier.size(Sizes.icon),
+            tint = colors.accent
+        )
+        Text(
+            stringResource(if (compact) R.string.practice_set_charging else R.string.home_charging),
+            style = RulecadeTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+            color = colors.accent
+        )
     }
 }
 
