@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checked": "2026-11-13",
+  "checked": "2026-11-14",
   "topics": [
     {
       "id": "right-turn-red",
@@ -140,6 +140,33 @@
       ],
       "questions": ["intersection-yellow", "intersection-gridlock-fine"],
       "revised": {"date": "2018-03-27", "mark": "개정", "of": "도로교통법 제25조"}
+    },
+    {
+      "id": "unprotected-left",
+      "tab": "intersection",
+      "title": "비보호좌회전",
+      "summary": "비보호좌회전 표지가 있는 곳에서는 초록불일 때, 마주 오는 차를 방해하지 않게 조심해서 좌회전할 수 있어요.",
+      "steps": [
+        "비보호좌회전 표지나 노면 표시가 있는 곳에서만 해요",
+        "초록불일 때 마주 오는 차를 살펴요",
+        "마주 오는 차가 지나간 뒤 조심해서 좌회전해요",
+        "빨간불이면 정지선 앞에서 기다려요"
+      ],
+      "law": [
+        {
+          "source": "도로교통법 시행규칙 별표 2 (녹색의 등화)",
+          "text": "비보호좌회전표지 또는 비보호좌회전표시가 있는 곳에서는 좌회전할 수 있다."
+        },
+        {
+          "source": "도로교통법 시행규칙 별표 6 (329 비보호좌회전표지)",
+          "text": "진행신호시 반대방면에서 오는 차량에 방해가 되지 아니하도록 좌회전을 조심스럽게 할 수 있다는 것"
+        }
+      ],
+      "fines": [
+        {"label": "빨간불에 좌회전 · 경찰 단속", "value": "범칙금 6만 원 · 벌점 15점"},
+        {"label": "빨간불에 좌회전 · 무인카메라", "value": "과태료 7만 원"}
+      ],
+      "questions": ["intersection-unprotected-left"]
     },
     {
       "id": "highway-lanes",

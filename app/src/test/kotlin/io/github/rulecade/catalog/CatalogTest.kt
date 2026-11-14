@@ -1,5 +1,6 @@
 package io.github.rulecade.catalog
 
+import io.github.rulecade.library.Library
 import io.github.rulecade.progress.Progress
 import io.github.rulecade.progress.QuestionStats
 import io.github.rulecade.quiz.License
@@ -58,6 +59,15 @@ class CatalogTest {
         }
         val linked = catalog.signs.flatMap { it.questions }
         assertEquals("a question in two signs", linked.size, linked.toSet().size)
+    }
+
+    // A sign's page links to the library topic of its first question, so every sign needs one.
+    @Test
+    fun everySignHasALibraryTopic() {
+        val library = Library.parse(File("src/main/assets/${Library.ASSET_PATH}").readText())
+        catalog.signs.forEach { s ->
+            assertNotNull("${s.id} has no library topic", library.topicFor(s.questions.first()))
+        }
     }
 
     @Test
