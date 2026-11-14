@@ -40,72 +40,78 @@ import io.github.rulecade.ui.theme.Spacing
 
 private val ROW_MIN_HEIGHT = 112.dp
 
-// The practice destination: a round, its result, or the question list.
+// The practice destination: a round, its result, or the question list. [onHome] is the result's
+// home button; [onBack] leaves a round that didn't start from the list.
 @Composable
-fun PracticeScreen(quiz: PracticeQuiz, bank: QuestionBank, progress: Progress, onHome: () -> Unit) =
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = maxWidth < COMPACT_WIDTH
-        val round = quiz.round
-        val result = quiz.result
-        // Rounds started from the list go back there; the others go home.
-        val done = {
-            val toList = quiz.fromList
-            quiz.close()
-            if (!toList) onHome()
+fun PracticeScreen(
+    quiz: PracticeQuiz,
+    bank: QuestionBank,
+    progress: Progress,
+    onHome: () -> Unit,
+    onBack: () -> Unit
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val compact = maxWidth < COMPACT_WIDTH
+    val round = quiz.round
+    val result = quiz.result
+    // Rounds started from the list go back there; the others go back where they started.
+    val done = {
+        val toList = quiz.fromList
+        quiz.close()
+        if (!toList) onBack()
+    }
+    when {
+        round != null -> RoundScreen(
+            round = round,
+            mode = PlayMode.Practice,
+            title = stringResource(
+                R.string.practice_round_title,
+                setName(round.set),
+                round.index + 1,
+                round.total
+            ),
+            compact = compact,
+            onChoose = quiz::choose,
+            onNext = quiz::next,
+            onLeave = { if (round.isFinished) quiz.leave() else done() }
+        ) { onLeave, onStay ->
+            LeaveDialog(
+                title = stringResource(R.string.practice_leave_title),
+                body = null,
+                leave = stringResource(R.string.practice_leave),
+                stay = stringResource(R.string.practice_keep),
+                onLeave = onLeave,
+                onStay = onStay
+            )
         }
-        when {
-            round != null -> RoundScreen(
-                round = round,
-                mode = PlayMode.Practice,
-                title = stringResource(
-                    R.string.practice_round_title,
-                    setName(round.set),
-                    round.index + 1,
-                    round.total
-                ),
-                compact = compact,
-                onChoose = quiz::choose,
-                onNext = quiz::next,
-                onLeave = { if (round.isFinished) quiz.leave() else done() }
-            ) { onLeave, onStay ->
-                LeaveDialog(
-                    title = stringResource(R.string.practice_leave_title),
-                    body = null,
-                    leave = stringResource(R.string.practice_leave),
-                    stay = stringResource(R.string.practice_keep),
-                    onLeave = onLeave,
-                    onStay = onStay
+        result != null -> ResultLayout(
+            mode = PlayMode.Practice,
+            title = stringResource(R.string.practice_result_title, setName(result.set)),
+            compact = compact,
+            answers = result.answers,
+            onBack = done,
+            summary = {
+                ResultScore(result.correct, result.answers.size)
+                Text(
+                    stringResource(R.string.practice_result_note),
+                    style = RulecadeTheme.typography.bodyLarge,
+                    color = RulecadeTheme.colors.textTertiary
+                )
+            },
+            buttons = { modifier ->
+                HomeAndOneMore(
+                    onHome = {
+                        quiz.close()
+                        onHome()
+                    },
+                    // An emptied notebook has nothing to replay; its list says so.
+                    onOneMore = { if (!quiz.again()) done() },
+                    modifier = modifier
                 )
             }
-            result != null -> ResultLayout(
-                mode = PlayMode.Practice,
-                title = stringResource(R.string.practice_result_title, setName(result.set)),
-                compact = compact,
-                answers = result.answers,
-                onBack = done,
-                summary = {
-                    ResultScore(result.correct, result.answers.size)
-                    Text(
-                        stringResource(R.string.practice_result_note),
-                        style = RulecadeTheme.typography.bodyLarge,
-                        color = RulecadeTheme.colors.textTertiary
-                    )
-                },
-                buttons = { modifier ->
-                    HomeAndOneMore(
-                        onHome = {
-                            quiz.close()
-                            onHome()
-                        },
-                        // An emptied notebook has nothing to replay; its list says so.
-                        onOneMore = { if (!quiz.again()) done() },
-                        modifier = modifier
-                    )
-                }
-            )
-            else -> QuestionList(quiz, bank, progress, compact, onHome)
-        }
+        )
+        else -> QuestionList(quiz, bank, progress, compact, onHome)
     }
+}
 
 @Composable
 private fun setName(set: PracticeSet) = when (set) {

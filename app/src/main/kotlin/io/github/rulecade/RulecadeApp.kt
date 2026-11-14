@@ -44,7 +44,15 @@ enum class Destination { Home, Practice, Quiz, Library, Catalog }
 fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
     val opening = remember { OpeningState(playOpening) }
     var destination by rememberSaveable { mutableStateOf(Destination.Home) }
-    val goHome = { destination = Destination.Home }
+    // A practice started from a library topic or a sign goes back there when it is left: what
+    // was showing then, or null when it started anywhere else.
+    var practiceTopic by rememberSaveable { mutableStateOf<String?>(null) }
+    var practiceSign by rememberSaveable { mutableStateOf<String?>(null) }
+    var practiceBelow by rememberSaveable { mutableStateOf<Destination?>(null) }
+    val goHome = {
+        destination = Destination.Home
+        practiceBelow = null
+    }
     BackHandler(enabled = destination != Destination.Home, onBack = goHome)
     LaunchedEffect(opening) { opening.play() }
     val courses = courseSummaries(model.bank, model.progress.progress)
@@ -65,6 +73,28 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
     var openSign by rememberSaveable { mutableStateOf<String?>(null) }
     val sign = openSign?.let { model.catalog.sign(it) }
     var catalogTab by rememberSaveable { mutableStateOf<SignCategory?>(null) }
+    // Both the topic and the sign close so the round shows; leaving it opens them again.
+    val practiceHere: (String, List<String>) -> Unit = { title, ids ->
+        practice.startTopic(title, ids)
+        practiceTopic = openTopic
+        practiceSign = openSign
+        // A topic opened from a practice round replaces that round, so it can't go back to it.
+        practiceBelow = destination.takeUnless { it == Destination.Practice } ?: Destination.Home
+        openTopic = null
+        openSign = null
+        destination = Destination.Practice
+    }
+    val leavePractice = {
+        val below = practiceBelow
+        if (below == null) {
+            goHome()
+        } else {
+            openTopic = practiceTopic
+            openSign = practiceSign
+            destination = below
+            practiceBelow = null
+        }
+    }
     val libraryLink: (String) -> (() -> Unit)? = { id ->
         model.library.topicFor(id)?.let { t -> { openTopic = t.id } }
     }
@@ -86,11 +116,7 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                         topic = topic,
                         checked = model.library.checked,
                         questionCount = topic.questions.count { model.bank.byId(it) != null },
-                        onPractice = {
-                            practice.startTopic(topic.title, topic.questions)
-                            openTopic = null
-                            destination = Destination.Practice
-                        },
+                        onPractice = { practiceHere(topic.title, topic.questions) },
                         onBack = { openTopic = null }
                     )
                 } else if (sign != null) {
@@ -100,11 +126,7 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                         grade = progress.grade(sign),
                         solved = progress.solvedCount(sign),
                         checked = model.catalog.checked,
-                        onPractice = {
-                            practice.startTopic(sign.name, sign.questions)
-                            openSign = null
-                            destination = Destination.Practice
-                        },
+                        onPractice = { practiceHere(sign.name, sign.questions) },
                         onBack = { openSign = null }
                     )
                 } else {
@@ -135,7 +157,8 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                             practice,
                             model.bank,
                             model.progress.progress,
-                            goHome
+                            onHome = goHome,
+                            onBack = leavePractice
                         )
                         Destination.Quiz -> RankedQuizScreen(
                             model.rankedQuiz,
