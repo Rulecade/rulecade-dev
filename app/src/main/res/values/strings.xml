@@ -90,7 +90,9 @@
     <string name="practice_notebook_empty">틀린 문제가 없어요. 실전이나 연습에서 틀린 문제가 여기에 모여요.</string>
     <string name="practice_set_mixed">섞어서</string>
     <string name="practice_set_charging">10분 코스</string>
-    <string name="home_charging">충전 중 · 10분 코스</string>
+    <string name="home_charging_title">충전하는 동안 10분 코스 어때요</string>
+    <string name="home_charging_body">연습 %1$d문제 · 약 10분</string>
+    <string name="home_charging_start">10분 코스 시작</string>
     <string name="practice_set_missed">틀린 문제</string>
     <string name="practice_round_title">연습 · %1$s %2$d / %3$d</string>
     <string name="practice_leave_title">그만 풀까요?</string>
