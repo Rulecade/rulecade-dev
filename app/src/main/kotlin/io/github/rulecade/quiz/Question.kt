@@ -49,7 +49,9 @@ data class Question(
     val penalty: String? = null,
     val sign: String? = null,
     // A drawn road for picture questions; the prompt still reads on its own without it.
-    val scene: Scene? = null
+    val scene: Scene? = null,
+    // The same for an intersection; a question has at most one of the two.
+    val crossing: Crossing? = null
 )
 
 @Serializable
@@ -89,6 +91,80 @@ data class Scene(val lanes: Int, val vehicles: List<SceneVehicle>) {
         const val MIN_ROWS = 20
     }
 }
+
+// The road a vehicle comes from, seen from above with the player's car coming from the bottom.
+@Serializable
+enum class Arm {
+    @SerialName("south")
+    South,
+
+    @SerialName("north")
+    North,
+
+    @SerialName("east")
+    East,
+
+    @SerialName("west")
+    West
+}
+
+// Waiting to enter the intersection (behind the stop line where there is one), or inside it.
+@Serializable
+enum class Spot {
+    @SerialName("waiting")
+    Waiting,
+
+    @SerialName("inside")
+    Inside
+}
+
+@Serializable
+enum class Turn {
+    @SerialName("left")
+    Left,
+
+    @SerialName("straight")
+    Straight,
+
+    @SerialName("right")
+    Right
+}
+
+// A Korean horizontal signal head: red, yellow, (green left arrow,) green from the left.
+@Serializable
+enum class Lamp {
+    @SerialName("red")
+    Red,
+
+    @SerialName("yellow")
+    Yellow,
+
+    @SerialName("arrow")
+    Arrow,
+
+    @SerialName("green")
+    Green
+}
+
+@Serializable
+data class Signal(val lamps: Int, val lit: Lamp) {
+    companion object {
+        val LAMP_COUNTS = 3..4
+    }
+}
+
+// A car at an intersection; the subject's turn is drawn as its path.
+@Serializable
+data class CrossingCar(
+    val from: Arm,
+    val at: Spot,
+    val subject: Boolean = false,
+    val turn: Turn? = null
+)
+
+// A four-way intersection of two-way roads. With a signal it also has stop lines and crosswalks.
+@Serializable
+data class Crossing(val signal: Signal? = null, val sign: Int? = null, val cars: List<CrossingCar>)
 
 @Serializable
 data class QuestionBank(val version: Int, val updated: String, val questions: List<Question>) {

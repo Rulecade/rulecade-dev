@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-13",
+  "updated": "2026-11-14",
   "questions": [
     {
       "id": "highway-lane1-passing",
@@ -244,7 +244,13 @@
       "difficulty": "normal",
       "checked": "2026-11-08",
       "basis": "도로교통법 시행규칙 별표 2",
-      "penalty": "승용 범칙금 6만 원, 벌점 15점"
+      "penalty": "승용 범칙금 6만 원, 벌점 15점",
+      "crossing": {
+        "signal": {"lamps": 4, "lit": "red"},
+        "cars": [
+          {"from": "south", "at": "waiting", "subject": true, "turn": "right"}
+        ]
+      }
     },
     {
       "id": "intersection-right-turn-arrow-red",
@@ -292,7 +298,13 @@
       "difficulty": "normal",
       "checked": "2026-11-08",
       "basis": "도로교통법 제26조 제1항",
-      "penalty": "승용 범칙금 4만 원"
+      "penalty": "승용 범칙금 4만 원",
+      "crossing": {
+        "cars": [
+          {"from": "south", "at": "waiting", "subject": true},
+          {"from": "west", "at": "inside"}
+        ]
+      }
     },
     {
       "id": "intersection-no-signal-right",
@@ -304,7 +316,13 @@
       "difficulty": "hard",
       "checked": "2026-11-08",
       "basis": "도로교통법 제26조 제3항",
-      "penalty": "승용 범칙금 4만 원"
+      "penalty": "승용 범칙금 4만 원",
+      "crossing": {
+        "cars": [
+          {"from": "south", "at": "waiting", "subject": true},
+          {"from": "east", "at": "waiting"}
+        ]
+      }
     },
     {
       "id": "intersection-wide-road",
@@ -352,7 +370,15 @@
       "difficulty": "normal",
       "checked": "2026-11-08",
       "basis": "도로교통법 시행규칙 별표 2, 별표 6 (329 비보호좌회전표지)",
-      "penalty": "빨간불 좌회전 시 승용 범칙금 6만 원, 벌점 15점"
+      "penalty": "빨간불 좌회전 시 승용 범칙금 6만 원, 벌점 15점",
+      "crossing": {
+        "signal": {"lamps": 3, "lit": "green"},
+        "sign": 329,
+        "cars": [
+          {"from": "south", "at": "waiting", "subject": true, "turn": "left"},
+          {"from": "north", "at": "inside"}
+        ]
+      }
     },
     {
       "id": "intersection-emergency",

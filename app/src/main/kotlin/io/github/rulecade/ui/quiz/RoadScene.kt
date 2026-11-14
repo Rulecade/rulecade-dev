@@ -41,7 +41,7 @@ private val SHOULDER = Color(0xFF3E434A)
 private val MEDIAN = Color(0xFF8A9099)
 private val LINE = Color(0xFFE8EAED)
 private val GLASS = Color(0xFF1B1E23)
-private val OTHER_CAR = Color(0xFFB4BAC2)
+internal val OTHER_CAR = Color(0xFFB4BAC2)
 private val OTHER_TRUCK = Color(0xFF8F969F)
 private val TIRE = Color(0xFF16181C)
 private val HEADLIGHT = Color(0xFFFFF1B8)
@@ -149,7 +149,7 @@ private fun DrawScope.drawVehicle(vehicle: SceneVehicle, rows: Int, grid: Grid, 
 
 // A vehicle's box on screen; parts are placed in fractions of its width and length, front at
 // the top.
-private class Frame(val left: Float, val top: Float, val width: Float, val length: Float) {
+internal class Frame(val left: Float, val top: Float, val width: Float, val length: Float) {
     fun x(f: Float) = left + width * f
 
     fun y(f: Float) = top + length * f
@@ -192,7 +192,7 @@ private fun Color.shade(f: Float) = copy(red = red * f, green = green * f, blue 
 
 // Seen from above: wheels peeking out, hood with headlights, windshield, roof, rear window,
 // tail lights.
-private fun DrawScope.drawCar(frame: Frame, body: Color) {
+internal fun DrawScope.drawCar(frame: Frame, body: Color) {
     for (y in listOf(0.14f, 0.70f)) {
         part(frame, -0.04f, y, 0.14f, y + 0.16f, TIRE, 0.04f)
         part(frame, 0.86f, y, 1.04f, y + 0.16f, TIRE, 0.04f)
