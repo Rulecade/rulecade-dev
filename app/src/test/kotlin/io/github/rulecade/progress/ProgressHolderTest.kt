@@ -39,7 +39,7 @@ class ProgressHolderTest {
     @Test
     fun discoveriesReachEveryProfile() {
         val holder = ProgressHolder(store) { it.run() }
-        holder.addProfile("지우")
+        holder.addProfile("동생")
         val second = holder.data.activeProfile
         holder.switchProfile(SaveData.DEFAULT_PROFILE)
         holder.discover("children")

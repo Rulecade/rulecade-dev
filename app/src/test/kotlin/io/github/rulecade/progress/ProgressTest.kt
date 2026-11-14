@@ -65,8 +65,8 @@ class ProgressTest {
     fun profilesKeepTheirOwnProgress() {
         val mine = Progress().recordRanked(listOf(answer(h1, true)))
         val start = SaveData().withProgress(mine)
-        val added = start.addProfile("  지우하늘바다별  ")
-        assertEquals("지우하늘바다", added.names[added.activeProfile])
+        val added = start.addProfile("  우리집막내동생  ")
+        assertEquals("우리집막내동", added.names[added.activeProfile])
         assertEquals(listOf(SaveData.DEFAULT_PROFILE, added.activeProfile), added.profileIds)
         assertEquals(Progress(), added.progress)
         assertEquals(mine, added.switchTo(SaveData.DEFAULT_PROFILE).progress)
