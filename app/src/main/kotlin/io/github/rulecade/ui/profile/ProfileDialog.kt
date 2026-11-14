@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -154,15 +155,15 @@ private fun Tile(
     Column(
         Modifier
             .width(TILE_WIDTH)
-            .background(if (selected) colors.accentSoft else colors.surfaceTile, shape)
-            .border(LINE, if (selected) colors.accent else colors.surfaceTile, shape)
+            .background(if (selected) colors.accentSoft else colors.buttonBasicEnabled, shape)
+            .border(LINE, if (selected) colors.accent else Color.Transparent, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(Spacing.medium),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall)
     ) {
         Box(
-            Modifier.size(AVATAR).background(colors.backgroundPopup, CircleShape),
+            Modifier.size(AVATAR).background(colors.surfaceAccent, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Text(avatar, style = type.titleLarge, color = colors.accent)
