@@ -79,6 +79,7 @@ fun Modifier.fitCardWidth(width: Dp): Modifier = layout { measurable, _ ->
 @Composable
 fun LicenseCard(
     license: License,
+    owner: String,
     earned: String,
     signs: List<CardSign>,
     modifier: Modifier = Modifier
@@ -141,7 +142,7 @@ fun LicenseCard(
                         color = accent
                     )
                     Text(
-                        earned,
+                        stringResource(R.string.license_owner_date, owner, earned),
                         style = type.bodyMedium,
                         color = Color.White.copy(alpha = MUTED),
                         modifier = Modifier.padding(top = 8.dp)

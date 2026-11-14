@@ -60,6 +60,24 @@ class ProgressTest {
         assertEquals("h1", progress.rankedPick(highway, 3).last().id)
     }
 
+    // Profiles keep their own progress; a new one starts empty, gets the next free id and plays.
+    @Test
+    fun profilesKeepTheirOwnProgress() {
+        val mine = Progress().recordRanked(listOf(answer(h1, true)))
+        val start = SaveData().withProgress(mine)
+        val added = start.addProfile("  우리집막내동생  ")
+        assertEquals("우리집막내동", added.names[added.activeProfile])
+        assertEquals(listOf(SaveData.DEFAULT_PROFILE, added.activeProfile), added.profileIds)
+        assertEquals(Progress(), added.progress)
+        assertEquals(mine, added.switchTo(SaveData.DEFAULT_PROFILE).progress)
+        assertEquals(added, added.switchTo("nobody"))
+        assertEquals(added, added.addProfile("   "))
+        val full = (2..SaveData.MAX_PROFILES).fold(start) { data, n -> data.addProfile("p$n") }
+        assertFalse(full.canAddProfile)
+        assertEquals(full, full.addProfile("more"))
+        assertEquals(full.profileIds.size, full.profileIds.toSet().size)
+    }
+
     // Signs found on the road gather until home shows them; the next find starts a new list.
     @Test
     fun recentSignsStartAnewAfterHomeShowsThem() {

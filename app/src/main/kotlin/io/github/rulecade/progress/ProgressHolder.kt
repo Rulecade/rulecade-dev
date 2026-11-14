@@ -17,7 +17,20 @@ class ProgressHolder(private val store: ProgressStore, private val writer: Execu
     fun update(change: (Progress) -> Progress) {
         val changed = change(data.progress)
         if (changed == data.progress) return
-        val next = data.withProgress(changed)
+        save(data.withProgress(changed))
+    }
+
+    // The road is the car's: a sign passed counts for every profile.
+    fun discover(sign: String) = save(
+        data.copy(profiles = data.profileIds.associateWith { data.progressOf(it).discover(sign) })
+    )
+
+    fun switchProfile(id: String) = save(data.switchTo(id))
+
+    fun addProfile(name: String) = save(data.addProfile(name))
+
+    private fun save(next: SaveData) {
+        if (next == data) return
         data = next
         writer.execute { store.save(next) }
     }

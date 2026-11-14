@@ -3,6 +3,8 @@
 
     <!-- NaviHelper: caution points, cameras and the road's speed limit while driving. -->
     <uses-permission android:name="pleos.car.permission.NAVI_ROUTE" />
+    <!-- Vehicle SDK: whether someone sits in the passenger seat, to offer them a profile. -->
+    <uses-permission android:name="pleos.car.permission.CAR_SEATS" />
 
     <application
         android:allowBackup="false"

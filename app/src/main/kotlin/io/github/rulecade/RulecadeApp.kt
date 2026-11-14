@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.res.stringResource
 import io.github.rulecade.catalog.SignCategory
 import io.github.rulecade.catalog.grade
 import io.github.rulecade.catalog.solvedCount
@@ -34,6 +35,8 @@ import io.github.rulecade.ui.license.RoadSign
 import io.github.rulecade.ui.license.earnedText
 import io.github.rulecade.ui.opening.OpeningOverlay
 import io.github.rulecade.ui.opening.OpeningState
+import io.github.rulecade.ui.profile.ProfileDialog
+import io.github.rulecade.ui.profile.ProfileSummary
 import io.github.rulecade.ui.quiz.PracticeScreen
 import io.github.rulecade.ui.quiz.RankedQuizScreen
 import io.github.rulecade.ui.theme.RulecadeTheme
@@ -56,6 +59,13 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
     BackHandler(enabled = destination != Destination.Home, onBack = goHome)
     LaunchedEffect(opening) { opening.play() }
     val courses = courseSummaries(model.bank, model.progress.progress)
+    val data = model.progress.data
+    val me = stringResource(R.string.profile_me)
+    val nameOf = { id: String -> data.names[id] ?: me }
+    val owner = nameOf(data.activeProfile)
+    // Who plays: asked once a run when there are several profiles or someone sits beside the
+    // driver, on home only, and any time from the home chip.
+    var askProfile by rememberSaveable { mutableStateOf(false) }
     val cardSigns: (License) -> List<CardSign> = { license ->
         model.catalog.signsFor(license, model.bank).mapNotNull { s ->
             RoadSign.of(s.number)?.let { CardSign(it, model.progress.progress.grade(s)) }
@@ -106,6 +116,7 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                 if (shown != null && earned != null) {
                     LicenseCardScreen(
                         license = shown,
+                        owner = owner,
                         earned = earnedText(earned),
                         signs = cardSigns(shown),
                         solvedTotal = model.bank.byLicense(shown).size,
@@ -154,6 +165,8 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                             ),
                             onOpenSign = { openSign = it.id },
                             onRecentShown = { model.progress.update { it.showRecent() } },
+                            profileName = owner,
+                            onProfiles = { askProfile = true },
                             wordmarkModifier = Modifier.onGloballyPositioned {
                                 opening.target = it.positionInRoot()
                             }
@@ -168,6 +181,7 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                         Destination.Quiz -> RankedQuizScreen(
                             model.rankedQuiz,
                             courses,
+                            owner,
                             cardSigns,
                             goHome
                         ) { answers ->
@@ -195,6 +209,40 @@ fun RulecadeApp(model: RulecadeModel, playOpening: Boolean) {
                         )
                     }
                 }
+            }
+            val onHome = destination == Destination.Home &&
+                shown == null &&
+                topic == null &&
+                sign == null
+            LaunchedEffect(opening.isRunning, onHome, model.passenger) {
+                if (opening.isRunning || !onHome) return@LaunchedEffect
+                if (!model.profilesAsked) {
+                    model.profilesAsked = true
+                    if (data.profileIds.size > 1) askProfile = true
+                }
+                if (model.passenger && !model.passengerAsked) {
+                    model.passengerAsked = true
+                    askProfile = true
+                }
+            }
+            if (askProfile && onHome) {
+                ProfileDialog(
+                    profiles = data.profileIds.map {
+                        ProfileSummary(it, nameOf(it), data.progressOf(it).licenses.size)
+                    },
+                    active = data.activeProfile,
+                    passenger = model.passenger,
+                    canAdd = data.canAddProfile,
+                    onPick = {
+                        model.progress.switchProfile(it)
+                        askProfile = false
+                    },
+                    onAdd = {
+                        model.progress.addProfile(it)
+                        askProfile = false
+                    },
+                    onClose = { askProfile = false }
+                )
             }
             if (opening.isRunning) OpeningOverlay(opening)
         }

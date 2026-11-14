@@ -104,19 +104,42 @@ data class Progress(
     }
 }
 
-// Everything saved on the device. Each profile keeps its own progress.
+// Everything saved on the device. Each profile keeps its own progress; the first one has no
+// stored name (the app calls it "나"), the ones added later have the name the player typed.
 @Serializable
 data class SaveData(
     val version: Int = VERSION,
     val activeProfile: String = DEFAULT_PROFILE,
-    val profiles: Map<String, Progress> = emptyMap()
+    val profiles: Map<String, Progress> = emptyMap(),
+    val names: Map<String, String> = emptyMap()
 ) {
     val progress: Progress get() = profiles[activeProfile] ?: Progress()
 
+    // The first profile, then the added ones in the order they were made.
+    val profileIds: List<String> get() = (listOf(DEFAULT_PROFILE) + names.keys).distinct()
+
+    val canAddProfile: Boolean get() = profileIds.size < MAX_PROFILES
+
     fun withProgress(progress: Progress) = copy(profiles = profiles + (activeProfile to progress))
+
+    fun progressOf(id: String) = profiles[id] ?: Progress()
+
+    fun switchTo(id: String) = if (id in profileIds) copy(activeProfile = id) else this
+
+    // A new profile starts empty and becomes the active one.
+    fun addProfile(name: String): SaveData {
+        val clean = name.trim().take(MAX_NAME)
+        if (clean.isEmpty() || !canAddProfile) return this
+        val id = generateSequence(profileIds.size + 1) { it + 1 }
+            .map { "profile-$it" }
+            .first { it !in profileIds }
+        return copy(activeProfile = id, names = names + (id to clean))
+    }
 
     companion object {
         const val VERSION = 1
         const val DEFAULT_PROFILE = "default"
+        const val MAX_PROFILES = 4
+        const val MAX_NAME = 6
     }
 }
