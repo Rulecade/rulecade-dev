@@ -108,4 +108,14 @@ class CatalogTest {
         val progress = Progress(stats = mapOf("a" to QuestionStats(rankedRight = 1)))
         assertEquals(Grade.Mastered, progress.grade(sign))
     }
+
+    // A sign passed on the road is discovered until a ranked answer collects it.
+    @Test
+    fun discoveredSignsWaitForARankedAnswer() {
+        val sign = Sign("s", 133, SignCategory.Caution, "s", "m", listOf("a", "b"))
+        val found = Progress().discover("s")
+        assertEquals(Grade.Discovered, found.grade(sign))
+        val collected = found.copy(stats = mapOf("a" to QuestionStats(rankedRight = 1)))
+        assertEquals(Grade.Collected, collected.grade(sign))
+    }
 }

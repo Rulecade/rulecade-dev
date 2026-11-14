@@ -64,6 +64,9 @@
     <string name="home_notebook">오답 노트</string>
     <string name="home_courses">코스별 문제</string>
     <string name="home_count">%1$d문제</string>
+    <string name="home_recent_chip">방금 지나온 길</string>
+    <string name="home_recent_title">표지판 %1$d개를 발견했어요</string>
+    <string name="home_recent_title_compact">방금 지나온 길 · 표지판 %1$d개</string>
     <string name="practice_list_title">연습 · 문제 목록</string>
     <string name="practice_tab">%1$s %2$d</string>
     <string name="practice_missed_ranked">실전에서 틀림</string>
@@ -108,9 +111,11 @@
     <string name="catalog_kind_regulation">규제표지</string>
     <string name="catalog_kind_instruction">지시표지</string>
     <string name="grade_uncollected">미수집</string>
+    <string name="grade_discovered">발견</string>
     <string name="grade_collected">수집</string>
     <string name="grade_mastered">마스터</string>
     <string name="catalog_legend_uncollected">미수집</string>
+    <string name="catalog_legend_discovered">발견 · 주행 중에 지나감</string>
     <string name="catalog_legend_collected">수집 · 연결 문제를 실전에서 하나 맞힘</string>
     <string name="catalog_legend_mastered">마스터 · 모두 맞힘</string>
     <string name="sign_title">표지판 도감 · %1$s</string>

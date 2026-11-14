@@ -198,7 +198,7 @@ private fun SignRow(signs: List<CardSign>) {
             val line = when (grade) {
                 Grade.Mastered -> StaticColors.cardAccent
                 Grade.Collected -> StaticColors.cardGold
-                Grade.Uncollected -> Color.Transparent
+                Grade.Uncollected, Grade.Discovered -> Color.Transparent
             }
             Box(
                 Modifier

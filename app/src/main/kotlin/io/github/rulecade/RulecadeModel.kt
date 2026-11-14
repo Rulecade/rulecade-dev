@@ -1,9 +1,12 @@
 package io.github.rulecade
 
 import android.app.Application
+import android.os.Handler
+import android.os.Looper
 import androidx.lifecycle.AndroidViewModel
 import io.github.rulecade.catalog.Catalog
 import io.github.rulecade.library.Library
+import io.github.rulecade.navi.NaviWatcher
 import io.github.rulecade.progress.ProgressHolder
 import io.github.rulecade.progress.ProgressStore
 import io.github.rulecade.quiz.QuestionBank
@@ -36,8 +39,16 @@ class RulecadeModel(app: Application) : AndroidViewModel(app) {
 
     val practiceQuiz = PracticeQuiz(bank, progress)
 
+    private val main = Handler(Looper.getMainLooper())
+
+    // Signs passed on the road while the app runs; progress only changes on the main thread.
+    private val navi = NaviWatcher(app) { sign ->
+        main.post { progress.update { it.discover(sign) } }
+    }.also { it.start() }
+
     // Queued saves still run after shutdown.
     override fun onCleared() {
+        navi.stop()
         writer.shutdown()
     }
 }

@@ -107,6 +107,12 @@ case "${1:-}" in
       echo "Gear P"
     fi
     ;;
+  navi)
+    # Debug builds only: replays a short drive's navigation events (school zone, no-parking
+    # zone, speed limit, roundabout) into the running app, which finds their signs.
+    "$ADB" shell am broadcast --user current -n "$APP/.debug.MockDriveReceiver" >/dev/null
+    echo "Replayed a drive"
+    ;;
   shot)
     # PR screenshot: the app window only, without the Pleos system UI.
     out="${2:-shot.png}"
@@ -122,6 +128,6 @@ case "${1:-}" in
     echo "Saved $out"
     ;;
   *)
-    echo "usage: $0 {start|wait|stop|status|console|launch|run|theme|anim|drive|park|shot}"; exit 1
+    echo "usage: $0 {start|wait|stop|status|console|launch|run|theme|anim|drive|park|navi|shot}"; exit 1
     ;;
 esac

@@ -32,12 +32,14 @@ data class Sign(
     val questions: List<String>
 )
 
-enum class Grade { Uncollected, Collected, Mastered }
+enum class Grade { Uncollected, Discovered, Collected, Mastered }
 
 // Only ranked answers count: one linked question solved collects a sign, all of them master it.
+// Before that, a sign passed on the road is discovered.
 fun Progress.grade(sign: Sign): Grade {
     val solved = solvedCount(sign)
     return when {
+        solved == 0 && sign.id in discoveredSigns -> Grade.Discovered
         solved == 0 -> Grade.Uncollected
         solved == sign.questions.size -> Grade.Mastered
         else -> Grade.Collected

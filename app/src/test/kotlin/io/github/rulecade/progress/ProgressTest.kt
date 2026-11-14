@@ -60,6 +60,22 @@ class ProgressTest {
         assertEquals("h1", progress.rankedPick(highway, 3).last().id)
     }
 
+    // Signs found on the road gather until home shows them; the next find starts a new list.
+    @Test
+    fun recentSignsStartAnewAfterHomeShowsThem() {
+        val found = Progress().discover("children").discover("max-speed").discover("children")
+        assertEquals(listOf("children", "max-speed"), found.recentSigns)
+        assertEquals(setOf("children", "max-speed"), found.discoveredSigns)
+        val shown = found.showRecent()
+        assertTrue(shown.recentShown)
+        assertEquals(found.recentSigns, shown.recentSigns)
+        val next = shown.discover("roundabout")
+        assertEquals(listOf("roundabout"), next.recentSigns)
+        assertFalse(next.recentShown)
+        assertEquals(setOf("children", "max-speed", "roundabout"), next.discoveredSigns)
+        assertEquals(Progress(), Progress().showRecent())
+    }
+
     @Test
     fun practiceNeverCountsTowardLicenses() {
         val progress = highway.fold(Progress()) { p, q -> p.recordPractice(answer(q, true)) }

@@ -1,7 +1,7 @@
 # Runs the Pleos Connect emulator outside Android Studio (Windows).
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('start', 'wait', 'stop', 'status', 'console', 'launch', 'run', 'theme', 'anim', 'drive', 'park', 'shot')]
+    [ValidateSet('start', 'wait', 'stop', 'status', 'console', 'launch', 'run', 'theme', 'anim', 'drive', 'park', 'navi', 'shot')]
     [string]$Command,
     [Parameter(Position = 1)]
     [string]$Value
@@ -111,6 +111,12 @@ switch ($Command) {
             Write-Host 'Gear P'
         }
     }
+    'navi' {
+        # Debug builds only: replays a short drive's navigation events (school zone, no-parking
+        # zone, speed limit, roundabout) into the running app, which finds their signs.
+        & $Adb shell am broadcast --user current -n "$App/.debug.MockDriveReceiver" | Out-Null
+        Write-Host 'Replayed a drive'
+    }
     'shot' {
         # PR screenshot: the app window only, without the Pleos system UI.
         $out = [System.IO.Path]::GetFullPath($(if ($Value) { $Value } else { 'shot.png' }))
@@ -127,7 +133,7 @@ switch ($Command) {
         Write-Host "Saved $out"
     }
     default {
-        Write-Host 'usage: scripts\emu.cmd {start|wait|stop|status|console|launch|run|theme|anim|drive|park|shot}'
+        Write-Host 'usage: scripts\emu.cmd {start|wait|stop|status|console|launch|run|theme|anim|drive|park|navi|shot}'
         exit 1
     }
 }
